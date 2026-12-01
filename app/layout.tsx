@@ -98,11 +98,11 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
-  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
-    ? {
-        google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
-      }
-    : undefined,
+  verification: {
+    google:
+      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
+      'pLjiXoRA-NLR9OsEFb8btwlY_0rl3QSf49Y22KhO4BE',
+  },
 };
 
 export default function RootLayout({

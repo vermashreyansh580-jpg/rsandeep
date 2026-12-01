@@ -1,29 +1,76 @@
 import { db, isConfigValid } from './firebase';
-import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { collection, onSnapshot, query, doc, getDoc } from 'firebase/firestore';
 import { CategoryItem } from '@/components/CategoryGateway';
 import { PortfolioItem } from '@/components/MasonryModal';
+
+let catalogInitializedConfirmed = false;
+
+function safeLocalStorageSet(key: string, value: unknown) {
+  if (typeof window === 'undefined') return;
+  try {
+    const json = JSON.stringify(value);
+    if (json.length > 2_500_000) return;
+    localStorage.setItem(key, json);
+  } catch {
+    // Ignore localStorage quota overflow
+  }
+}
+
+async function checkCatalogInitialized(): Promise<boolean> {
+  if (catalogInitializedConfirmed) return true;
+  if (!isConfigValid || !db) return false;
+  try {
+    const snap = await getDoc(doc(db, 'settings', 'catalog'));
+    if (snap.exists() && snap.data()?.initialized) {
+      catalogInitializedConfirmed = true;
+      return true;
+    }
+  } catch {
+    // Ignore network error
+  }
+  return false;
+}
+
+function getPhotoTimestamp(photo: PortfolioItem): number {
+  if (typeof photo.createdAt === 'number') return photo.createdAt;
+  if (photo.id.startsWith('PHOTO_')) {
+    const parsed = parseInt(photo.id.split('_')[1], 10);
+    if (!Number.isNaN(parsed)) return parsed;
+  }
+  return 0;
+}
 
 export function subscribeToCategories(
   fallback: CategoryItem[],
   onUpdate: (categories: CategoryItem[]) => void
 ) {
-  // If Firestore is available and configured
   if (isConfigValid && db) {
     try {
       const q = query(collection(db, 'categories'));
       const unsubscribe = onSnapshot(
         q,
-        (snapshot) => {
-          if (!snapshot.empty) {
-            const list: CategoryItem[] = [];
-            snapshot.forEach((doc) => {
-              const data = doc.data() as CategoryItem;
-              list.push({ ...data, id: doc.id });
-            });
+        async (snapshot) => {
+          const list: CategoryItem[] = [];
+          const seen = new Set<string>();
+          snapshot.forEach((docSnap) => {
+            if (seen.has(docSnap.id)) return;
+            seen.add(docSnap.id);
+            const data = docSnap.data() as CategoryItem;
+            list.push({ ...data, id: docSnap.id });
+          });
+
+          if (list.length > 0) {
+            catalogInitializedConfirmed = true;
             onUpdate(list);
-            localStorage.setItem('rsandeep_categories', JSON.stringify(list));
+            safeLocalStorageSet('rsandeep_categories', list);
+            return;
+          }
+
+          const initialized = await checkCatalogInitialized();
+          if (initialized || !snapshot.metadata.fromCache) {
+            onUpdate([]);
+            safeLocalStorageSet('rsandeep_categories', []);
           } else {
-            // Firestore collection empty, use local
             loadFromLocalOrFallback(fallback, onUpdate);
           }
         },
@@ -38,7 +85,6 @@ export function subscribeToCategories(
     }
   }
 
-  // Fallback to localStorage & storage event
   return loadFromLocalOrFallback(fallback, onUpdate);
 }
 
@@ -52,12 +98,12 @@ function loadFromLocalOrFallback(
   if (saved) {
     try {
       const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed.length > 0) {
+      if (Array.isArray(parsed)) {
         onUpdate(parsed);
       } else {
         onUpdate(fallback);
       }
-    } catch (e) {
+    } catch {
       onUpdate(fallback);
     }
   } else {
@@ -68,10 +114,10 @@ function loadFromLocalOrFallback(
     if (e.key === 'rsandeep_categories' && e.newValue) {
       try {
         const parsed = JSON.parse(e.newValue);
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed)) {
           onUpdate(parsed);
         }
-      } catch (err) {}
+      } catch {}
     }
   };
 
@@ -88,27 +134,30 @@ export function subscribeToPhotos(
       const q = query(collection(db, 'photos'));
       const unsubscribe = onSnapshot(
         q,
-        (snapshot) => {
-          if (!snapshot.empty) {
-            const list: PortfolioItem[] = [];
-            snapshot.forEach((doc) => {
-              const data = doc.data() as PortfolioItem;
-              list.push({ ...data, id: doc.id });
-            });
+        async (snapshot) => {
+          const list: PortfolioItem[] = [];
+          const seen = new Set<string>();
+          snapshot.forEach((docSnap) => {
+            if (seen.has(docSnap.id)) return;
+            seen.add(docSnap.id);
+            const data = docSnap.data() as PortfolioItem;
+            list.push({ ...data, id: docSnap.id });
+          });
 
-            // Sort so newly uploaded photos (PHOTO_timestamp_...) appear at the top
-            list.sort((a, b) => {
-              const timeA = a.id.startsWith('PHOTO_') ? parseInt(a.id.split('_')[1]) || 0 : 0;
-              const timeB = b.id.startsWith('PHOTO_') ? parseInt(b.id.split('_')[1]) || 0 : 0;
-              return timeB - timeA;
-            });
+          // Newest uploaded photos appear first
+          list.sort((a, b) => getPhotoTimestamp(b) - getPhotoTimestamp(a));
 
+          if (list.length > 0) {
+            catalogInitializedConfirmed = true;
             onUpdate(list);
-            try {
-              localStorage.setItem('rsandeep_portfolio', JSON.stringify(list));
-            } catch (storageErr) {
-              // Ignore localStorage quota errors if large base64 photos exist
-            }
+            safeLocalStorageSet('rsandeep_portfolio', list);
+            return;
+          }
+
+          const initialized = await checkCatalogInitialized();
+          if (initialized || !snapshot.metadata.fromCache) {
+            onUpdate([]);
+            safeLocalStorageSet('rsandeep_portfolio', []);
           } else {
             loadPhotosFromLocalOrFallback(fallback, onUpdate);
           }
@@ -137,12 +186,12 @@ function loadPhotosFromLocalOrFallback(
   if (saved) {
     try {
       const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed.length > 0) {
+      if (Array.isArray(parsed)) {
         onUpdate(parsed);
       } else {
         onUpdate(fallback);
       }
-    } catch (e) {
+    } catch {
       onUpdate(fallback);
     }
   } else {
@@ -153,10 +202,10 @@ function loadPhotosFromLocalOrFallback(
     if (e.key === 'rsandeep_portfolio' && e.newValue) {
       try {
         const parsed = JSON.parse(e.newValue);
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed)) {
           onUpdate(parsed);
         }
-      } catch (err) {}
+      } catch {}
     }
   };
 

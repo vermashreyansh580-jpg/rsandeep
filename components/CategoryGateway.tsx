@@ -117,6 +117,8 @@ export default function CategoryGateway({ categories: propCategories, onOpenCate
                 <img
                   src={cat.image}
                   alt={`${cat.title} — Wedding & Studio Photography in Gorakhpur by R Sandeep Photography`}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
 

@@ -56,7 +56,10 @@ export default function Home() {
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>(initialPortfolio);
   const [isMasonryOpen, setIsMasonryOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState('ALL');
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [lightboxState, setLightboxState] = useState<{
+    items: PortfolioItem[];
+    index: number;
+  } | null>(null);
 
   // Subscribe to Cloud Firestore & real-time sync for both Categories & Photos
   useEffect(() => {
@@ -74,17 +77,18 @@ export default function Home() {
     setIsMasonryOpen(true);
   };
 
-  const handleOpenPhoto = (item: PortfolioItem, index: number) => {
-    setLightboxIndex(index);
+  const handleOpenPhoto = (item: PortfolioItem, scopedItems: PortfolioItem[]) => {
+    const foundIndex = scopedItems.findIndex((p) => p.id === item.id);
+    setLightboxState({
+      items: scopedItems,
+      index: foundIndex >= 0 ? foundIndex : 0,
+    });
   };
 
-  const filteredItems = activeCategory === 'ALL'
-    ? portfolioItems
-    : portfolioItems.filter((i) => i.category === activeCategory);
-
-  const activePhoto = lightboxIndex !== null && filteredItems[lightboxIndex]
-    ? filteredItems[lightboxIndex]
-    : null;
+  const activePhoto =
+    lightboxState && lightboxState.items[lightboxState.index]
+      ? lightboxState.items[lightboxState.index]
+      : null;
 
   return (
     <main className="min-h-screen bg-brand-charcoal text-brand-ivory">
@@ -145,16 +149,24 @@ export default function Home() {
       {/* MODAL 2: Fullscreen HD Photo Lightbox */}
       <PhotoLightbox
         item={activePhoto}
-        onClose={() => setLightboxIndex(null)}
+        onClose={() => setLightboxState(null)}
         onPrev={() => {
-          if (lightboxIndex !== null) {
-            setLightboxIndex(lightboxIndex === 0 ? filteredItems.length - 1 : lightboxIndex - 1);
-          }
+          setLightboxState((prev) => {
+            if (!prev || prev.items.length === 0) return null;
+            return {
+              ...prev,
+              index: prev.index === 0 ? prev.items.length - 1 : prev.index - 1,
+            };
+          });
         }}
         onNext={() => {
-          if (lightboxIndex !== null) {
-            setLightboxIndex(lightboxIndex === filteredItems.length - 1 ? 0 : lightboxIndex + 1);
-          }
+          setLightboxState((prev) => {
+            if (!prev || prev.items.length === 0) return null;
+            return {
+              ...prev,
+              index: prev.index === prev.items.length - 1 ? 0 : prev.index + 1,
+            };
+          });
         }}
       />
     </main>

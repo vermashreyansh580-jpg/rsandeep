@@ -91,9 +91,11 @@ export default function SeoSubpageShell({
       <header className="sticky top-0 z-40 bg-brand-charcoal/95 backdrop-blur-md border-b border-brand-borderDark/70">
         <div className="max-w-7xl mx-auto px-6 lg:px-12 py-4 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-full border border-brand-gold/70 flex items-center justify-center bg-brand-darkCard text-brand-gold font-cinzel font-bold">
-              RS
-            </div>
+            <img
+              src="/assets/images/logo-192.png"
+              alt="R Sandeep Photography Logo"
+              className="w-11 h-11 rounded-full object-contain border border-brand-gold/70 bg-black shadow-lg shrink-0"
+            />
             <div>
               <span className="font-cinzel text-lg font-bold tracking-[0.18em] text-white block group-hover:text-brand-gold transition-colors">
                 R SANDEEP

@@ -8,7 +8,7 @@ import { CategoryItem } from './CategoryGateway';
 interface LiveGalleryProps {
   items: PortfolioItem[];
   categories: CategoryItem[];
-  onOpenPhoto: (item: PortfolioItem, index: number) => void;
+  onOpenPhoto: (item: PortfolioItem, scopedItems: PortfolioItem[]) => void;
   onOpenFullscreenArchive: (category?: string) => void;
 }
 
@@ -103,20 +103,21 @@ export default function LiveGallery({
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {visibleItems.map((item, idx) => {
+            {visibleItems.map((item) => {
               const isNewlyUploaded = item.id.startsWith('PHOTO_');
               return (
                 <div
                   key={item.id}
-                  onClick={() => onOpenPhoto(item, idx)}
+                  onClick={() => onOpenPhoto(item, filteredItems)}
                   className="group relative rounded-xl overflow-hidden bg-brand-darkCard border border-brand-borderDark hover:border-brand-gold transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl hover:shadow-brand-gold/10 cursor-pointer flex flex-col"
                 >
-                  {/* Photo Frame */}
+                  {/* Photo Frame (Uses crisp fast ~25KB thumbnail with async decode) */}
                   <div className="relative aspect-[3/4] overflow-hidden bg-black/40">
                     <img
-                      src={item.img}
+                      src={item.thumb || item.img}
                       alt={`${item.title} (${item.category}) — R Sandeep Photography Gorakhpur`}
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     />
 

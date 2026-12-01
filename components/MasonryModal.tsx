@@ -8,7 +8,9 @@ export interface PortfolioItem {
   title: string;
   category: string;
   img: string;
+  thumb?: string;
   height?: string;
+  createdAt?: number;
 }
 
 interface MasonryModalProps {
@@ -17,7 +19,7 @@ interface MasonryModalProps {
   activeCategory: string;
   onCategoryChange: (cat: string) => void;
   items: PortfolioItem[];
-  onOpenPhoto: (item: PortfolioItem, index: number) => void;
+  onOpenPhoto: (item: PortfolioItem, scopedItems: PortfolioItem[]) => void;
 }
 
 export default function MasonryModal({
@@ -87,38 +89,55 @@ export default function MasonryModal({
 
       {/* Masonry Columns Container */}
       <div className="p-6 lg:p-12 max-w-7xl mx-auto w-full">
-        <div className="masonry-gallery">
-          {filteredItems.map((item, idx) => (
-            <div
-              key={item.id}
-              onClick={() => onOpenPhoto(item, idx)}
-              className="masonry-item group cursor-pointer"
-            >
-              <img
-                src={item.img}
-                alt={item.title}
-                loading="lazy"
-                className="w-full h-auto"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-brand-charcoal via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-5 flex flex-col justify-end">
-                <span className="text-[9px] font-cinzel text-brand-gold tracking-widest uppercase font-bold mb-1">
-                  {item.category}
-                </span>
-                <h4 className="font-serif text-lg text-white font-medium mb-3">
-                  {item.title}
-                </h4>
-                <div className="flex items-center justify-between text-xs text-brand-goldLight font-sans">
-                  <span className="flex items-center gap-1">
-                    <Maximize2 className="w-3.5 h-3.5" /> Full Resolution
+        {filteredItems.length === 0 ? (
+          <div className="text-center py-20 bg-brand-darkCard rounded-2xl border border-brand-borderDark">
+            <p className="text-brand-muted text-sm font-sans mb-4">
+              No photos currently added in this category.
+            </p>
+            {activeCategory !== 'ALL' && (
+              <button
+                onClick={() => onCategoryChange('ALL')}
+                className="px-5 py-2.5 bg-brand-gold text-brand-charcoal font-cinzel text-xs font-bold rounded-lg"
+              >
+                Show All Frames
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="masonry-gallery">
+            {filteredItems.map((item) => (
+              <div
+                key={item.id}
+                onClick={() => onOpenPhoto(item, filteredItems)}
+                className="masonry-item group cursor-pointer"
+              >
+                <img
+                  src={item.thumb || item.img}
+                  alt={`${item.title} (${item.category}) — R Sandeep Photography Gorakhpur`}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-auto"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-brand-charcoal via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-5 flex flex-col justify-end">
+                  <span className="text-[9px] font-cinzel text-brand-gold tracking-widest uppercase font-bold mb-1">
+                    {item.category}
                   </span>
-                  <span className="text-brand-gold hover:underline flex items-center gap-1 font-semibold">
-                    <MessageCircle className="w-3.5 h-3.5" /> Inquire
-                  </span>
+                  <h4 className="font-serif text-lg text-white font-medium mb-3">
+                    {item.title}
+                  </h4>
+                  <div className="flex items-center justify-between text-xs text-brand-goldLight font-sans">
+                    <span className="flex items-center gap-1">
+                      <Maximize2 className="w-3.5 h-3.5" /> Full Resolution
+                    </span>
+                    <span className="text-brand-gold hover:underline flex items-center gap-1 font-semibold">
+                      <MessageCircle className="w-3.5 h-3.5" /> Inquire
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
 
     </div>

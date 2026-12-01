@@ -44,7 +44,8 @@ export default function Hero({ onOpenGallery }: HeroProps) {
           muted
           loop
           playsInline
-          preload="auto"
+          preload="metadata"
+          poster="/assets/images/founder/sandeep_camera_action.jpg"
           className="w-full h-full object-cover filter brightness-[0.75] contrast-[1.05]"
         >
           <source src="/assets/video/hero_bg.mp4" type="video/mp4" />
@@ -154,6 +155,7 @@ export default function Hero({ onOpenGallery }: HeroProps) {
                 <img
                   src={activePhotoData.src}
                   alt={`${activePhotoData.label} — R Sandeep, Best Wedding Photographer in Gorakhpur`}
+                  decoding="async"
                   className="max-h-[520px] w-auto max-w-full object-contain rounded-lg transition-transform duration-500 group-hover:scale-105"
                 />
 

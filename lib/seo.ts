@@ -222,7 +222,7 @@ export function buildLocalBusinessSchema() {
       `${SITE_URL}/assets/images/founder/sandeep_award_trophy.jpg`,
       `${SITE_URL}/assets/images/founder/sandeep_nikon_cinema.jpg`,
     ],
-    logo: `${SITE_URL}/icon`,
+    logo: `${SITE_URL}/assets/images/logo.png`,
     telephone: [
       BUSINESS_INFO.primaryPhone,
       BUSINESS_INFO.secondaryPhone,

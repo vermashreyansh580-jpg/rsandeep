@@ -13,9 +13,11 @@ export default function Footer() {
         {/* Brand Column */}
         <div className="space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full border border-brand-gold flex items-center justify-center bg-brand-darkCard text-brand-gold font-cinzel font-bold">
-              RS
-            </div>
+            <img
+              src="/assets/images/logo-192.png"
+              alt="R Sandeep Photography Logo"
+              className="w-14 h-14 rounded-full object-contain border border-brand-gold/60 bg-black shadow-lg shrink-0"
+            />
             <div>
               <span className="font-cinzel text-lg font-bold tracking-widest text-white block">
                 R SANDEEP

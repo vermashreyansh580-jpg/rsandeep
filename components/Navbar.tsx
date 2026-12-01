@@ -55,15 +55,17 @@ export default function Navbar({ onOpenGallery }: NavbarProps) {
             href="#home"
             className="flex items-center gap-3 group text-left"
           >
-            <div className="w-11 h-11 rounded-full border border-brand-gold/60 flex items-center justify-center bg-brand-darkCard text-brand-gold font-cinzel font-bold text-lg shadow-lg group-hover:border-brand-gold transition-colors">
-              RS
-            </div>
+            <img
+              src="/assets/images/logo-192.png"
+              alt="R Sandeep Photography Logo — A Complete Wedding Solution"
+              className="w-12 h-12 rounded-full object-contain border border-brand-gold/60 bg-black shadow-lg group-hover:border-brand-gold transition-colors shrink-0"
+            />
             <div>
               <span className="font-cinzel text-xl tracking-[0.2em] font-bold text-white block group-hover:text-brand-gold transition-colors">
                 R SANDEEP
               </span>
               <span className="font-cinzel text-[9px] tracking-[0.35em] text-brand-gold uppercase block">
-                PHOTOGRAPHY & CINEMA
+                PHOTOGRAPHY &amp; CINEMA
               </span>
             </div>
           </a>
