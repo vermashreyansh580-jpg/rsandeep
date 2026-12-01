@@ -59,7 +59,8 @@ export default function Wardrobe({ onOpenGallery }: WardrobeProps) {
             >
               <img
                 src={d.img}
-                alt={d.title}
+                alt={`${d.title} — ${d.tag} Gown Rental at R Sandeep Studio Gorakhpur`}
+                loading="lazy"
                 className="w-full h-72 object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="p-3 text-center">

@@ -106,7 +106,7 @@ export default function AboutSandeep() {
               <div className="overflow-hidden rounded-xl bg-black/60 flex items-center justify-center min-h-[440px]">
                 <img
                   src={photos[0].src}
-                  alt={photos[0].title}
+                  alt={`${photos[0].title} — R Sandeep Photography, Best Photographer in Gorakhpur`}
                   className="w-full h-auto max-h-[520px] object-contain rounded-xl group-hover:scale-105 transition-transform duration-700"
                 />
               </div>
@@ -143,7 +143,7 @@ export default function AboutSandeep() {
             </div>
             
             <p className="text-sm sm:text-base text-brand-muted leading-relaxed font-sans">
-              With over <strong className="text-white">10+ years of dedicated professional mastery</strong> documenting grand royal weddings across Uttar Pradesh and prestigious destination venues all over India, R Sandeep is recognized for bringing cinematic elegance and unscripted emotion together.
+              With over <strong className="text-white">10+ years of dedicated professional mastery</strong> documenting grand royal weddings across <strong className="text-white">Gorakhpur, Maharajganj, Siswa Bazar</strong>, and prestigious destination venues all over India, R Sandeep is recognized for bringing cinematic elegance and unscripted emotion together.
             </p>
 
             <p className="text-sm sm:text-base text-brand-muted leading-relaxed font-sans">
@@ -214,7 +214,8 @@ export default function AboutSandeep() {
                   <div className="relative aspect-[3/4] rounded-lg overflow-hidden bg-black/40 flex items-center justify-center">
                     <img
                       src={item.src}
-                      alt={item.title}
+                      alt={`${item.title} — R Sandeep Photography Gorakhpur`}
+                      loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-2">

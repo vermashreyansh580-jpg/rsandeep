@@ -11,6 +11,7 @@ import Pricing from '@/components/Pricing';
 import Wardrobe from '@/components/Wardrobe';
 import AboutSandeep from '@/components/AboutSandeep';
 import Policy from '@/components/Policy';
+import GorakhpurLocalSeo from '@/components/GorakhpurLocalSeo';
 import BookingForm from '@/components/BookingForm';
 import Footer from '@/components/Footer';
 import MasonryModal, { PortfolioItem } from '@/components/MasonryModal';
@@ -121,6 +122,9 @@ export default function Home() {
 
       {/* 9. Operational Directives & Payment Terms */}
       <Policy />
+
+      {/* 9.5. Gorakhpur Local SEO Directory, Venues & Interactive FAQ */}
+      <GorakhpurLocalSeo />
 
       {/* 10. Smart WhatsApp Booking Form */}
       <BookingForm />

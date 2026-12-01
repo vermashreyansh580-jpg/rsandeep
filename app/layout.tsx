@@ -1,6 +1,13 @@
 import type { Metadata } from 'next';
 import { Cinzel, Cormorant_Garamond, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
+import {
+  SITE_URL,
+  BUSINESS_INFO,
+  buildLocalBusinessSchema,
+  buildWebSiteSchema,
+  buildVideoListSchema,
+} from '@/lib/seo';
 
 const cinzel = Cinzel({
   subsets: ['latin'],
@@ -23,37 +30,62 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'R SANDEEP PHOTOGRAPHY | Ultra-Luxury 4K Wedding Cinema & Candid Photography',
-  description: 'Official Next.js portal of R Sandeep Photography. Premier 4K wedding cinema, candid fine-art bridal portraits, and maternity shoots across Gorakhpur, Maharajganj, Siswa Bazar, Padrauna and India.',
+  title: {
+    default: 'Best Photographer in Gorakhpur | R Sandeep Photography — Luxury Wedding & Candid Studio',
+    template: '%s | R Sandeep Photography',
+  },
+  description:
+    'Looking for the best photographer in Gorakhpur? R Sandeep Photography in Golghar delivers 4K wedding cinema, candid bridal photography, Nauka Vihar pre-wedding shoots, and ₹6,500 maternity shoots with gowns & reels across Gorakhpur, Maharajganj, Siswa Bazar & Purvanchal.',
   keywords: [
-    'R Sandeep Photography',
-    'Best Wedding Photographer Gorakhpur',
-    'Luxury Wedding Cinema Maharajganj',
-    'Pre Wedding Shoot Nauka Vihar 2.0',
-    'Maternity Photographer Gorakhpur',
-    'Wedding Photographer Siswa Bazar',
-    'Drone Wedding Cinematography Eastern UP'
+    'Best Photographer in Gorakhpur',
+    'Best Wedding Photographer in Gorakhpur',
+    'Top Photographer in Gorakhpur',
+    'R Sandeep Photography Gorakhpur',
+    'Candid Photographer in Gorakhpur',
+    'Wedding Videography Gorakhpur',
+    'Photographer in Golghar Gorakhpur',
+    'Pre Wedding Shoot Nauka Vihar Gorakhpur',
+    'Pre Wedding Photographer Gorakhpur',
+    'Maternity Photoshoot in Gorakhpur',
+    'Best Photographer Near Me Gorakhpur',
+    'Wedding Photography Price Gorakhpur',
+    'Best Photographer in Maharajganj',
+    'Photographer in Siswa Bazar',
+    'Wedding Photographer Kushinagar Padrauna',
+    'Drone Wedding Cinematography Gorakhpur',
+    'Bridal Portrait Photographer Gorakhpur',
   ],
-  authors: [{ name: 'R Sandeep' }],
-  metadataBase: new URL('https://rsandeepphotography.com'),
+  authors: [{ name: 'R Sandeep', url: SITE_URL }],
+  creator: 'R Sandeep Photography',
+  publisher: 'R Sandeep Photography',
+  category: 'Wedding Photography & Cinematography',
+  metadataBase: new URL(SITE_URL),
   alternates: {
     canonical: '/',
   },
   openGraph: {
-    title: 'R SANDEEP PHOTOGRAPHY | Ultra-Luxury 4K Wedding Cinema',
-    description: 'A Complete Wedding Solution by R Sandeep. Experience 4K cinema films, candid bridal portraits, and maternity shoots across Eastern Uttar Pradesh.',
-    url: 'https://rsandeepphotography.com',
-    siteName: 'R Sandeep Photography',
+    title: 'Best Photographer in Gorakhpur | R Sandeep Photography — 4K Wedding Cinema',
+    description:
+      'State Awardee R Sandeep Photography (Golghar, Gorakhpur & Siswa Bazar). Luxury 4K wedding films, candid photography, Nauka Vihar pre-weddings & ₹6,500 maternity shoots.',
+    url: SITE_URL,
+    siteName: BUSINESS_INFO.name,
     images: [
       {
         url: '/assets/images/founder/sandeep_camera_action.jpg',
         width: 1200,
         height: 630,
-        alt: 'R Sandeep Lead Cinematographer',
+        alt: 'R Sandeep — Best Wedding Photographer and Cinematographer in Gorakhpur',
       },
     ],
     locale: 'en_IN',
     type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Best Photographer in Gorakhpur | R Sandeep Photography',
+    description:
+      'Award-winning 4K wedding cinema, candid portraits, Nauka Vihar pre-weddings & maternity shoots in Gorakhpur.',
+    images: ['/assets/images/founder/sandeep_camera_action.jpg'],
   },
   robots: {
     index: true,
@@ -66,6 +98,11 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? {
+        google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+      }
+    : undefined,
 };
 
 export default function RootLayout({
@@ -73,75 +110,25 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const localBusinessJsonLd = buildLocalBusinessSchema();
+  const websiteJsonLd = buildWebSiteSchema();
+  const videoListJsonLd = buildVideoListSchema();
+
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="en-IN" className="scroll-smooth">
       <head>
-        {/* Geo Meta Tags for Google Local Search */}
+        {/* Geo & Local Search Meta Tags for Gorakhpur & Purvanchal */}
         <meta name="geo.region" content="IN-UP" />
-        <meta name="geo.placename" content="Gorakhpur, Maharajganj, Siswa Bazar" />
+        <meta name="geo.placename" content="Gorakhpur, Golghar, Maharajganj, Siswa Bazar, Uttar Pradesh" />
         <meta name="geo.position" content="26.7606;83.3732" />
         <meta name="ICBM" content="26.7606, 83.3732" />
+        <link rel="alternate" type="text/plain" href="/llms.txt" title="AI Knowledge Profile" />
 
-        {/* Structured JSON-LD Schema for Search Engines and AI Crawlers */}
+        {/* Structured JSON-LD Schema for Google Local Search, Rich Snippets & AI Engines */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'PhotographyStudio',
-              name: 'R Sandeep Photography',
-              alternateName: 'R Sandeep Photography - A Complete Wedding Solution',
-              image: 'https://rsandeepphotography.com/assets/images/founder/sandeep_camera_action.jpg',
-              url: 'https://rsandeepphotography.com',
-              telephone: ['+91-9415362280', '+91-9936814197', '+91-95513561713'],
-              email: 'rsandeepphotography@gmail.com',
-              priceRange: '₹6,500 - ₹91,000+',
-              founder: {
-                '@type': 'Person',
-                name: 'R Sandeep',
-                jobTitle: 'Founder & Lead Cinematographer',
-                award: 'State Photography & Videography Association Recognition Awardee',
-              },
-              address: [
-                {
-                  '@type': 'PostalAddress',
-                  streetAddress: 'Shop No. 3, Pratap Market near Ganesh Chowk, Golghar',
-                  addressLocality: 'Gorakhpur',
-                  addressRegion: 'Uttar Pradesh',
-                  postalCode: '273001',
-                  addressCountry: 'IN',
-                },
-                {
-                  '@type': 'PostalAddress',
-                  streetAddress: 'Siswa Bazar, Bijapur near Sugar Factory',
-                  addressLocality: 'Maharajganj',
-                  addressRegion: 'Uttar Pradesh',
-                  postalCode: '273163',
-                  addressCountry: 'IN',
-                },
-              ],
-              geo: {
-                '@type': 'GeoCoordinates',
-                latitude: 26.7606,
-                longitude: 83.3732,
-              },
-              areaServed: [
-                'Gorakhpur',
-                'Maharajganj',
-                'Siswa Bazar',
-                'Padrauna',
-                'Kushinagar',
-                'Deoria',
-                'Khalilabad',
-                'Basti',
-                'Varanasi',
-                'Lucknow',
-              ],
-              sameAs: [
-                'https://www.instagram.com/rsandeepphotography',
-                'https://www.youtube.com/@rsandeepphotography9661',
-              ],
-            }),
+            __html: JSON.stringify([localBusinessJsonLd, websiteJsonLd, videoListJsonLd]),
           }}
         />
       </head>

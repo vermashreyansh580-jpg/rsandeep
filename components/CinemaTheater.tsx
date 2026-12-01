@@ -116,7 +116,8 @@ export default function CinemaTheater() {
               <div className="relative aspect-video overflow-hidden">
                 <img
                   src={`https://img.youtube.com/vi/${v.id}/maxresdefault.jpg`}
-                  alt={v.title}
+                  alt={`${v.title} filmed at ${v.location} by R Sandeep Photography Gorakhpur`}
+                  loading="lazy"
                   onError={(e) => {
                     // Fallback to default thumbnail
                     (e.target as HTMLImageElement).src = v.thumb;

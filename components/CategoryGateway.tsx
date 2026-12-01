@@ -116,7 +116,7 @@ export default function CategoryGateway({ categories: propCategories, onOpenCate
               <div className="relative h-80 overflow-hidden">
                 <img
                   src={cat.image}
-                  alt={cat.title}
+                  alt={`${cat.title} — Wedding & Studio Photography in Gorakhpur by R Sandeep Photography`}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
 

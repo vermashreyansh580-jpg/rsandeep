@@ -79,19 +79,22 @@ export default function Hero({ onOpenGallery }: HeroProps) {
               </span>
               <h1 className="font-cinzel text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white tracking-wide leading-none">
                 R SANDEEP
+                <span className="block font-sans text-xs sm:text-sm tracking-[0.22em] text-brand-gold font-semibold uppercase mt-2">
+                  Best Wedding &amp; Candid Photographer in Gorakhpur
+                </span>
               </h1>
               <p className="font-serif italic text-2xl sm:text-3xl text-brand-goldLight mt-2">
-                "A Complete Wedding Solution."
+                &ldquo;A Complete Wedding Solution.&rdquo;
               </p>
             </div>
 
             {/* Prominent Storytelling Copy About Sandeep Ji */}
             <div className="bg-brand-charcoal/75 border border-brand-borderDark/80 backdrop-blur-md rounded-xl p-5 sm:p-6 space-y-3">
               <p className="text-sm sm:text-base text-brand-ivory/90 leading-relaxed font-sans">
-                With over <strong className="text-brand-gold font-bold">10+ years of dedicated cinematography leadership</strong>, state photography association honors, and certification from <strong className="text-brand-gold">Digitek & Viltrox</strong>, Sandeep personally leads on-ground production and color grading for every luxury wedding.
+                With over <strong className="text-brand-gold font-bold">10+ years of dedicated cinematography leadership</strong> in <strong className="text-white">Golghar, Gorakhpur &amp; Maharajganj</strong>, state photography association honors, and certification from <strong className="text-brand-gold">Digitek &amp; Viltrox</strong>, Sandeep personally leads on-ground production and color grading for every luxury wedding.
               </p>
               <p className="text-xs sm:text-sm text-brand-muted leading-relaxed font-sans">
-                Capturing unscripted human emotions, regal mandapam rituals, and high-fashion editorial portraits without artificial poses for grand weddings, pre-weddings, and maternity milestone sessions.
+                Capturing unscripted human emotions, regal mandapam rituals, Nauka Vihar pre-weddings, ₹6,500 maternity shoots, and high-fashion editorial portraits without artificial poses.
               </p>
             </div>
 
@@ -150,7 +153,7 @@ export default function Hero({ onOpenGallery }: HeroProps) {
                 {/* Full Uncropped Photo using object-contain */}
                 <img
                   src={activePhotoData.src}
-                  alt="R Sandeep Lead Cinematographer"
+                  alt={`${activePhotoData.label} — R Sandeep, Best Wedding Photographer in Gorakhpur`}
                   className="max-h-[520px] w-auto max-w-full object-contain rounded-lg transition-transform duration-500 group-hover:scale-105"
                 />
 

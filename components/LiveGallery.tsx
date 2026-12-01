@@ -115,7 +115,7 @@ export default function LiveGallery({
                   <div className="relative aspect-[3/4] overflow-hidden bg-black/40">
                     <img
                       src={item.img}
-                      alt={item.title}
+                      alt={`${item.title} (${item.category}) — R Sandeep Photography Gorakhpur`}
                       loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     />

@@ -27,6 +27,7 @@ export default function Navbar({ onOpenGallery }: NavbarProps) {
             href="https://www.instagram.com/rsandeepphotography"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="R Sandeep Photography Instagram Profile"
             className="hover:text-brand-gold transition-colors flex items-center gap-1"
             title="10K Followers on Instagram"
           >
@@ -36,6 +37,7 @@ export default function Navbar({ onOpenGallery }: NavbarProps) {
             href="https://www.youtube.com/@rsandeepphotography9661"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="R Sandeep Photography YouTube Cinema Channel"
             className="hover:text-brand-gold transition-colors flex items-center gap-1"
             title="187+ Films on YouTube"
           >
