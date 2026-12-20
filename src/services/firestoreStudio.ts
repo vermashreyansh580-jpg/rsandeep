@@ -715,6 +715,16 @@ export async function seedInitialCatalogToFirestore(): Promise<void> {
       },
     });
 
+    // Put settings/studio last so `seeded: true` is only written after all catalog docs succeed
+    ops.push({
+      ref: doc(db, 'settings', 'studio'),
+      data: {
+        ...INITIAL_SETTINGS,
+        seeded: true,
+        updatedAt: serverTimestamp(),
+      },
+    });
+
     // Commit in small batches (<= 15 ops) so Firestore rules always stay under per-batch read limits
     const CHUNK_SIZE = 15;
     for (let i = 0; i < ops.length; i += CHUNK_SIZE) {
