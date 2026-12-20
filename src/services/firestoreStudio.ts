@@ -3,6 +3,7 @@ import {
   createUserWithEmailAndPassword,
   reauthenticateWithCredential,
   sendEmailVerification,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
   updatePassword,
@@ -213,6 +214,10 @@ export async function setupAdminWithPassword(password: string): Promise<{ user: 
 export async function resendAdminVerificationEmail(): Promise<void> {
   if (!auth.currentUser) throw new Error('Please sign in first.');
   await sendEmailVerification(auth.currentUser);
+}
+
+export async function sendAdminPasswordResetEmail(): Promise<void> {
+  await sendPasswordResetEmail(auth, ADMIN_AUTH_EMAIL);
 }
 
 export async function changeAdminPasswordInFirebase(currentPassword: string, newPassword: string): Promise<void> {
@@ -590,101 +595,135 @@ export async function seedInitialCatalogToFirestore(): Promise<void> {
       return;
     }
 
-    const batch = writeBatch(db);
-    batch.set(doc(db, 'settings', 'studio'), {
-      ...INITIAL_SETTINGS,
-      seeded: true,
-      updatedAt: serverTimestamp(),
-    });
+    const ops: Array<{ ref: ReturnType<typeof doc>; data: Record<string, unknown> }> = [];
 
     for (const c of INITIAL_CATEGORIES) {
       const count = INITIAL_PHOTOS.filter((p) => p.category.toLowerCase() === c.name.toLowerCase()).length;
-      batch.set(doc(db, 'categories', c.slug), {
-        name: c.name,
-        slug: c.slug,
-        description: c.description,
-        coverUrl: c.coverUrl,
-        sortOrder: c.sortOrder,
-        photoCount: count,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
+      ops.push({
+        ref: doc(db, 'categories', c.slug),
+        data: {
+          name: c.name,
+          slug: c.slug,
+          description: c.description,
+          coverUrl: c.coverUrl,
+          sortOrder: c.sortOrder,
+          photoCount: count,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        },
       });
     }
 
     INITIAL_PHOTOS.forEach((p, idx) => {
       const id = `seed-photo-${String(idx + 1).padStart(3, '0')}`;
-      batch.set(doc(db, 'photos', id), {
-        title: clampStr(p.title, 160),
-        category: clampStr(p.category, 80),
-        url: cleanUrl(p.url),
-        thumbUrl: '',
-        alt: clampStr(p.alt, 300),
-        isHero: p.isHero ? 1 : 0,
-        sortOrder: p.sortOrder,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
+      ops.push({
+        ref: doc(db, 'photos', id),
+        data: {
+          title: clampStr(p.title, 160),
+          category: clampStr(p.category, 80),
+          url: cleanUrl(p.url),
+          thumbUrl: '',
+          alt: clampStr(p.alt, 300),
+          isHero: p.isHero ? 1 : 0,
+          sortOrder: p.sortOrder,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        },
       });
     });
 
     INITIAL_SERVICES.forEach((s) => {
-      batch.set(doc(db, 'services', s.slug), {
-        title: clampStr(s.title, 120),
-        slug: slugify(s.slug),
-        shortDescription: clampStr(s.shortDescription, 500),
-        fullDescription: clampStr(s.fullDescription, 1500),
-        coverUrl: cleanUrl(s.coverUrl),
-        startingPrice: clampStr(s.startingPrice, 80),
-        categoryLink: clampStr(s.categoryLink, 80),
-        sortOrder: s.sortOrder,
-        createdAt: serverTimestamp(),
+      ops.push({
+        ref: doc(db, 'services', s.slug),
+        data: {
+          title: clampStr(s.title, 120),
+          slug: slugify(s.slug),
+          shortDescription: clampStr(s.shortDescription, 500),
+          fullDescription: clampStr(s.fullDescription, 1500),
+          coverUrl: cleanUrl(s.coverUrl),
+          startingPrice: clampStr(s.startingPrice, 80),
+          categoryLink: clampStr(s.categoryLink, 80),
+          sortOrder: s.sortOrder,
+          createdAt: serverTimestamp(),
+        },
       });
     });
 
     INITIAL_VIDEOS.forEach((v) => {
-      batch.set(doc(db, 'videos', `vid-${v.youtubeId}`), {
-        title: clampStr(v.title, 200),
-        youtubeId: extractYouTubeId(v.youtubeId),
-        venue: clampStr(v.venue, 160),
-        category: clampStr(v.category, 60),
-        thumbnailUrl: cleanUrl(v.thumbnailUrl),
-        sortOrder: v.sortOrder,
-        createdAt: serverTimestamp(),
+      ops.push({
+        ref: doc(db, 'videos', `vid-${v.youtubeId}`),
+        data: {
+          title: clampStr(v.title, 200),
+          youtubeId: extractYouTubeId(v.youtubeId),
+          venue: clampStr(v.venue, 160),
+          category: clampStr(v.category, 60),
+          thumbnailUrl: cleanUrl(v.thumbnailUrl),
+          sortOrder: v.sortOrder,
+          createdAt: serverTimestamp(),
+        },
       });
     });
 
     INITIAL_PACKAGES.forEach((p, idx) => {
-      batch.set(doc(db, 'packages', `pkg-${idx + 1}`), {
-        name: clampStr(p.name, 120),
-        price: clampStr(p.price, 60),
-        subtitle: clampStr(p.subtitle, 160),
-        features: clampStr(p.features, 2000),
-        isFeatured: p.isFeatured ? 1 : 0,
-        sortOrder: p.sortOrder,
-        createdAt: serverTimestamp(),
+      ops.push({
+        ref: doc(db, 'packages', `pkg-${idx + 1}`),
+        data: {
+          name: clampStr(p.name, 120),
+          price: clampStr(p.price, 60),
+          subtitle: clampStr(p.subtitle, 160),
+          features: clampStr(p.features, 2000),
+          isFeatured: p.isFeatured ? 1 : 0,
+          sortOrder: p.sortOrder,
+          createdAt: serverTimestamp(),
+        },
       });
     });
 
     INITIAL_REVIEWS.forEach((r, idx) => {
-      batch.set(doc(db, 'reviews', `rev-${idx + 1}`), {
-        clientName: clampStr(r.clientName, 120),
-        eventInfo: clampStr(r.eventInfo, 160),
-        quote: clampStr(r.quote, 1200),
-        rating: Math.min(5, Math.max(1, r.rating)),
-        sortOrder: r.sortOrder,
-        createdAt: serverTimestamp(),
+      ops.push({
+        ref: doc(db, 'reviews', `rev-${idx + 1}`),
+        data: {
+          clientName: clampStr(r.clientName, 120),
+          eventInfo: clampStr(r.eventInfo, 160),
+          quote: clampStr(r.quote, 1200),
+          rating: Math.min(5, Math.max(1, r.rating)),
+          sortOrder: r.sortOrder,
+          createdAt: serverTimestamp(),
+        },
       });
     });
 
     INITIAL_FAQS.forEach((f, idx) => {
-      batch.set(doc(db, 'faqs', `faq-${idx + 1}`), {
-        question: clampStr(f.question, 300),
-        answer: clampStr(f.answer, 2000),
-        sortOrder: f.sortOrder,
-        createdAt: serverTimestamp(),
+      ops.push({
+        ref: doc(db, 'faqs', `faq-${idx + 1}`),
+        data: {
+          question: clampStr(f.question, 300),
+          answer: clampStr(f.answer, 2000),
+          sortOrder: f.sortOrder,
+          createdAt: serverTimestamp(),
+        },
       });
     });
 
-    await batch.commit();
+    // Put settings/studio last so `seeded: true` is only written after all catalog docs succeed
+    ops.push({
+      ref: doc(db, 'settings', 'studio'),
+      data: {
+        ...INITIAL_SETTINGS,
+        seeded: true,
+        updatedAt: serverTimestamp(),
+      },
+    });
+
+    // Commit in small batches (<= 15 ops) so Firestore rules always stay under per-batch read limits
+    const CHUNK_SIZE = 15;
+    for (let i = 0; i < ops.length; i += CHUNK_SIZE) {
+      const batch = writeBatch(db);
+      ops.slice(i, i + CHUNK_SIZE).forEach((op) => {
+        batch.set(op.ref, op.data);
+      });
+      await batch.commit();
+    }
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, 'seed');
   }

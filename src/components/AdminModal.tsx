@@ -19,6 +19,7 @@ import {
   resendAdminVerificationEmail,
   saveSettingsInFirestore,
   seedInitialCatalogToFirestore,
+  sendAdminPasswordResetEmail,
   setupAdminWithPassword,
   signInAdminWithPassword,
   signOutAdmin,
@@ -45,11 +46,11 @@ function formatAuthError(err: unknown): string {
       return 'Email/Password sign-in is not enabled yet in Firebase Console. Go to Authentication → Sign-in method → enable Email/Password once, then sign in here.';
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
-      return 'Incorrect password.';
+      return 'Incorrect password, or no password is set on this account yet. Click "Forgot / Set Password? Send Reset Link" below to set your password via email.';
     case 'auth/user-not-found':
       return 'No admin password has been set up yet. Click "First-time setup? Create password" below.';
     case 'auth/email-already-in-use':
-      return 'Admin password is already created. Switch to Sign In and enter your password.';
+      return 'This admin account already exists (for example, without a password attached yet). Click "Forgot / Set Password? Send Reset Link" below to set or reset your password via email.';
     case 'auth/weak-password':
       return 'Password must be at least 6 characters.';
     case 'auth/too-many-requests':
@@ -253,6 +254,23 @@ export default function AdminModal({ open, onClose, content, onContentChange }: 
     try {
       await resendAdminVerificationEmail();
       setAuthNotice('Verification email sent again. Check your inbox (and spam folder).');
+    } catch (err) {
+      setAuthError(formatAuthError(err));
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleSendPasswordReset = async () => {
+    setAuthBusy(true);
+    setAuthError('');
+    setAuthNotice('');
+    try {
+      await sendAdminPasswordResetEmail();
+      setSetupMode(false);
+      setAuthNotice(
+        'Password setup/reset link sent to your studio admin email (vermashreyansh580@gmail.com). Open that email (check Spam too), set your password, then sign in here.'
+      );
     } catch (err) {
       setAuthError(formatAuthError(err));
     } finally {
@@ -615,7 +633,15 @@ export default function AdminModal({ open, onClose, content, onContentChange }: 
                   {authBusy ? 'Verifying...' : setupMode ? 'Save Password & Continue' : 'Unlock Admin Panel'}
                 </button>
 
-                <div className="text-center pt-1">
+                <div className="flex flex-col items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={authBusy}
+                    onClick={handleSendPasswordReset}
+                    className="text-xs font-medium text-[#9E1B32] hover:underline underline-offset-4 disabled:opacity-60 cursor-pointer"
+                  >
+                    Forgot / Set Password? Send Reset Link to Email
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
