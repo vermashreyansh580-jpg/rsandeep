@@ -352,11 +352,94 @@ app.post('/api/admin/login', (req: Request, res: Response) => {
   res.json({ token });
 });
 
+// Firebase ID Token verification via Google public x509 certs (zero IAM / zero extra dependency)
+const ADMIN_AUTH_EMAIL = 'vermashreyansh580@gmail.com';
+const FIREBASE_PROJECT_ID = (() => {
+  try {
+    const raw = fs.readFileSync(path.resolve(process.cwd(), 'firebase-applet-config.json'), 'utf8');
+    const parsed = JSON.parse(raw) as { projectId?: string };
+    return typeof parsed.projectId === 'string' && parsed.projectId.trim() ? parsed.projectId.trim() : '';
+  } catch {
+    return '';
+  }
+})();
+
+let googleCertsCache: { certs: Record<string, string>; expiresAt: number } | null = null;
+
+async function getGoogleSecureTokenCerts(): Promise<Record<string, string>> {
+  if (googleCertsCache && googleCertsCache.expiresAt > Date.now()) {
+    return googleCertsCache.certs;
+  }
+  const resp = await fetch(
+    'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com'
+  );
+  if (!resp.ok) throw new Error('Could not fetch Google public certs.');
+  const certs = (await resp.json()) as Record<string, string>;
+  const cc = resp.headers.get('cache-control') || '';
+  const maxAgeMatch = cc.match(/max-age=(\d+)/i);
+  const ttlMs = maxAgeMatch ? Math.max(60, Number(maxAgeMatch[1])) * 1000 : 3600_000;
+  googleCertsCache = { certs, expiresAt: Date.now() + ttlMs };
+  return certs;
+}
+
+function decodeJwtPart(part: string): Record<string, unknown> | null {
+  try {
+    const json = Buffer.from(part, 'base64url').toString('utf8');
+    const parsed = JSON.parse(json) as unknown;
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function verifyFirebaseAdminIdToken(idToken: string): Promise<boolean> {
+  if (!FIREBASE_PROJECT_ID || !idToken) return false;
+  const parts = idToken.split('.');
+  if (parts.length !== 3) return false;
+  const [headerB64, payloadB64, sigB64] = parts;
+  const header = decodeJwtPart(headerB64);
+  const payload = decodeJwtPart(payloadB64);
+  if (!header || !payload) return false;
+  if (header.alg !== 'RS256' || typeof header.kid !== 'string') return false;
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  const issExpected = `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`;
+  const exp = Number(payload.exp);
+  const iat = Number(payload.iat);
+  if (payload.iss !== issExpected || payload.aud !== FIREBASE_PROJECT_ID) return false;
+  if (!Number.isFinite(exp) || exp <= nowSec) return false;
+  if (!Number.isFinite(iat) || iat > nowSec + 60) return false;
+  if (typeof payload.sub !== 'string' || !payload.sub.trim()) return false;
+  if (payload.email !== ADMIN_AUTH_EMAIL || payload.email_verified !== true) return false;
+
+  try {
+    const certs = await getGoogleSecureTokenCerts();
+    const certPem = certs[header.kid];
+    if (!certPem) return false;
+    const verifier = crypto.createVerify('RSA-SHA256');
+    verifier.update(`${headerB64}.${payloadB64}`);
+    verifier.end();
+    const signature = Buffer.from(sigB64, 'base64url');
+    return verifier.verify(certPem, signature);
+  } catch {
+    return false;
+  }
+}
+
 // Bearer token middleware for all protected /api/admin/* mutations and reads
-function requireAdmin(req: Request, res: Response, next: NextFunction): void {
+async function requireAdmin(req: Request, res: Response, next: NextFunction): Promise<void> {
   const authHeader = req.headers.authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-  if (!verifySessionToken(token, SESSION_SECRET)) {
+  if (!token) {
+    res.status(401).json({ error: 'Admin session expired or unauthorized.' });
+    return;
+  }
+  if (verifySessionToken(token, SESSION_SECRET)) {
+    next();
+    return;
+  }
+  const firebaseOk = await verifyFirebaseAdminIdToken(token);
+  if (!firebaseOk) {
     res.status(401).json({ error: 'Admin session expired or unauthorized.' });
     return;
   }

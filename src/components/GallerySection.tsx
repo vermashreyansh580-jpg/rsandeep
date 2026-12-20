@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight, FolderOpen, Images, Loader2, X } from 'lucide-react';
-import type { CategoryItem, PhotoItem, PhotosChunkResponse } from '../types';
+import { fetchPhotosChunk } from '../services/firestoreStudio';
+import type { CategoryItem, PhotoItem } from '../types';
 
 interface GallerySectionProps {
   categories: CategoryItem[];
@@ -8,6 +9,7 @@ interface GallerySectionProps {
   activeCategory: string;
   onCategoryChange: (cat: string) => void;
   refreshToken?: number;
+  isSeedSource?: boolean;
 }
 
 const CHUNK_SIZE = 12;
@@ -18,6 +20,7 @@ export default function GallerySection({
   activeCategory,
   onCategoryChange,
   refreshToken = 0,
+  isSeedSource = false,
 }: GallerySectionProps) {
   const [albumPhotos, setAlbumPhotos] = useState<PhotoItem[]>([]);
   const [albumTotal, setAlbumTotal] = useState(0);
@@ -30,37 +33,38 @@ export default function GallerySection({
   const isAlbumOpen = activeCategory !== 'Albums' && activeCategory !== '';
   const activeMeta = categories.find((c) => c.name.toLowerCase() === activeCategory.toLowerCase());
 
-  const fetchChunk = useCallback(async (category: string, offset: number, append: boolean) => {
-    if (append) {
-      setLoadingMore(true);
-    } else {
-      setLoading(true);
-      setFetchError('');
-    }
-    try {
-      const qs = new URLSearchParams({
-        category,
-        offset: String(offset),
-        limit: String(CHUNK_SIZE),
-      });
-      const res = await fetch(`/api/photos?${qs.toString()}`);
-      if (!res.ok) throw new Error('Could not load photos.');
-      const data = (await res.json()) as PhotosChunkResponse;
-      setAlbumPhotos((prev) => {
-        if (!append) return data.photos;
-        const seen = new Set(prev.map((p) => p.id));
-        const next = data.photos.filter((p) => !seen.has(p.id));
-        return [...prev, ...next];
-      });
-      setAlbumTotal(data.total);
-      setHasMore(data.hasMore);
-    } catch {
-      setFetchError('Could not load album photographs. Please try again.');
-    } finally {
-      setLoading(false);
-      setLoadingMore(false);
-    }
-  }, []);
+  const fetchChunk = useCallback(
+    async (category: string, offset: number, append: boolean) => {
+      if (append) {
+        setLoadingMore(true);
+      } else {
+        setLoading(true);
+        setFetchError('');
+      }
+      try {
+        const data = await fetchPhotosChunk({
+          category,
+          offset,
+          limit: CHUNK_SIZE,
+          useSeedFallback: isSeedSource,
+        });
+        setAlbumPhotos((prev) => {
+          if (!append) return data.photos;
+          const seen = new Set(prev.map((p) => p.id));
+          const next = data.photos.filter((p) => !seen.has(p.id));
+          return [...prev, ...next];
+        });
+        setAlbumTotal(data.total);
+        setHasMore(data.hasMore);
+      } catch {
+        setFetchError('Could not load album photographs. Please try again.');
+      } finally {
+        setLoading(false);
+        setLoadingMore(false);
+      }
+    },
+    [isSeedSource]
+  );
 
   useEffect(() => {
     if (!isAlbumOpen) {

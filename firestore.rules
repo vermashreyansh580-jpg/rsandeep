@@ -1,0 +1,310 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Reusable Primitives ----------
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'vermashreyansh580@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    function isStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isNonEmptyStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isSafeMediaUrl(val) {
+      return val is string && val.size() <= 500 && (
+        val == '' ||
+        val.matches('^https://.*') ||
+        val.matches('^http://.*') ||
+        val.matches('^/[a-zA-Z0-9/_\\-.%]+$')
+      );
+    }
+
+    function isValidOptionalStr(data, key, maxLen) {
+      return !(key in data) || isStr(data[key], maxLen);
+    }
+
+    function isValidOptionalUrl(data, key) {
+      return !(key in data) || isSafeMediaUrl(data[key]);
+    }
+
+    // ---------- Validation Blueprints ----------
+    function isValidSettings(data) {
+      return data.keys().hasAll(['brandName', 'primaryPhone', 'whatsappNumber', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'brandName', 'tagline', 'heroHeading', 'heroSubheading',
+          'aboutHeading', 'aboutBody', 'aboutExtended',
+          'founderName', 'founderRole', 'founderQuote', 'founderBio',
+          'primaryPhone', 'secondaryPhone', 'maharajganjPhone', 'whatsappNumber',
+          'email', 'instagramUrl', 'instagramHandle', 'youtubeUrl', 'facebookUrl',
+          'gorakhpurAddress', 'gorakhpurMapsUrl', 'maharajganjAddress', 'maharajganjMapsUrl',
+          'heroVideoUrl', 'logoUrl', 'domainUrl', 'alternateDomain',
+          'experienceYears', 'filmsDelivered', 'instagramFollowers', 'serviceAreas',
+          'seeded', 'updatedAt'
+        ]) &&
+        isNonEmptyStr(data.brandName, 1, 120) &&
+        isValidOptionalStr(data, 'tagline', 160) &&
+        isValidOptionalStr(data, 'heroHeading', 200) &&
+        isValidOptionalStr(data, 'heroSubheading', 260) &&
+        isValidOptionalStr(data, 'aboutHeading', 120) &&
+        isValidOptionalStr(data, 'aboutBody', 2000) &&
+        isValidOptionalStr(data, 'aboutExtended', 2000) &&
+        isValidOptionalStr(data, 'founderName', 120) &&
+        isValidOptionalStr(data, 'founderRole', 160) &&
+        isValidOptionalStr(data, 'founderQuote', 500) &&
+        isValidOptionalStr(data, 'founderBio', 2000) &&
+        isNonEmptyStr(data.primaryPhone, 1, 40) &&
+        isValidOptionalStr(data, 'secondaryPhone', 40) &&
+        isValidOptionalStr(data, 'maharajganjPhone', 40) &&
+        isNonEmptyStr(data.whatsappNumber, 1, 24) &&
+        isValidOptionalStr(data, 'email', 160) &&
+        isValidOptionalUrl(data, 'instagramUrl') &&
+        isValidOptionalStr(data, 'instagramHandle', 80) &&
+        isValidOptionalUrl(data, 'youtubeUrl') &&
+        isValidOptionalUrl(data, 'facebookUrl') &&
+        isValidOptionalStr(data, 'gorakhpurAddress', 400) &&
+        isValidOptionalUrl(data, 'gorakhpurMapsUrl') &&
+        isValidOptionalStr(data, 'maharajganjAddress', 400) &&
+        isValidOptionalUrl(data, 'maharajganjMapsUrl') &&
+        isValidOptionalUrl(data, 'heroVideoUrl') &&
+        isValidOptionalUrl(data, 'logoUrl') &&
+        isValidOptionalUrl(data, 'domainUrl') &&
+        isValidOptionalUrl(data, 'alternateDomain') &&
+        isValidOptionalStr(data, 'experienceYears', 30) &&
+        isValidOptionalStr(data, 'filmsDelivered', 30) &&
+        isValidOptionalStr(data, 'instagramFollowers', 30) &&
+        isValidOptionalStr(data, 'serviceAreas', 2000) &&
+        (!('seeded' in data) || data.seeded is bool) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['name', 'slug', 'sortOrder', 'photoCount', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'slug', 'description', 'coverUrl', 'sortOrder', 'photoCount', 'createdAt', 'updatedAt']) &&
+        isNonEmptyStr(data.name, 1, 80) &&
+        isNonEmptyStr(data.slug, 1, 100) &&
+        data.slug.matches('^[a-z0-9\\-]+$') &&
+        isValidOptionalStr(data, 'description', 300) &&
+        isValidOptionalUrl(data, 'coverUrl') &&
+        data.sortOrder is number &&
+        data.photoCount is number &&
+        data.photoCount >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPhoto(data) {
+      return data.keys().hasAll(['title', 'category', 'url', 'isHero', 'sortOrder', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'category', 'url', 'thumbUrl', 'alt', 'isHero', 'sortOrder', 'createdAt', 'updatedAt']) &&
+        isNonEmptyStr(data.title, 1, 160) &&
+        isNonEmptyStr(data.category, 1, 80) &&
+        isSafeMediaUrl(data.url) && data.url.size() > 0 &&
+        isValidOptionalUrl(data, 'thumbUrl') &&
+        isValidOptionalStr(data, 'alt', 300) &&
+        data.isHero is number && (data.isHero == 0 || data.isHero == 1) &&
+        data.sortOrder is number &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll(['title', 'slug', 'sortOrder', 'createdAt']) &&
+        data.keys().hasOnly(['title', 'slug', 'shortDescription', 'fullDescription', 'coverUrl', 'startingPrice', 'categoryLink', 'sortOrder', 'createdAt']) &&
+        isNonEmptyStr(data.title, 1, 120) &&
+        isNonEmptyStr(data.slug, 1, 120) &&
+        data.slug.matches('^[a-z0-9\\-]+$') &&
+        isValidOptionalStr(data, 'shortDescription', 500) &&
+        isValidOptionalStr(data, 'fullDescription', 1500) &&
+        isValidOptionalUrl(data, 'coverUrl') &&
+        isValidOptionalStr(data, 'startingPrice', 80) &&
+        isValidOptionalStr(data, 'categoryLink', 80) &&
+        data.sortOrder is number &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidVideo(data) {
+      return data.keys().hasAll(['title', 'youtubeId', 'category', 'sortOrder', 'createdAt']) &&
+        data.keys().hasOnly(['title', 'youtubeId', 'venue', 'category', 'thumbnailUrl', 'sortOrder', 'createdAt']) &&
+        isNonEmptyStr(data.title, 1, 200) &&
+        isNonEmptyStr(data.youtubeId, 6, 20) &&
+        data.youtubeId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        isValidOptionalStr(data, 'venue', 160) &&
+        isNonEmptyStr(data.category, 1, 60) &&
+        isValidOptionalUrl(data, 'thumbnailUrl') &&
+        data.sortOrder is number &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPackage(data) {
+      return data.keys().hasAll(['name', 'price', 'isFeatured', 'sortOrder', 'createdAt']) &&
+        data.keys().hasOnly(['name', 'price', 'subtitle', 'features', 'isFeatured', 'sortOrder', 'createdAt']) &&
+        isNonEmptyStr(data.name, 1, 120) &&
+        isNonEmptyStr(data.price, 1, 60) &&
+        isValidOptionalStr(data, 'subtitle', 160) &&
+        isValidOptionalStr(data, 'features', 2000) &&
+        data.isFeatured is number && (data.isFeatured == 0 || data.isFeatured == 1) &&
+        data.sortOrder is number &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['clientName', 'quote', 'rating', 'sortOrder', 'createdAt']) &&
+        data.keys().hasOnly(['clientName', 'eventInfo', 'quote', 'rating', 'sortOrder', 'createdAt']) &&
+        isNonEmptyStr(data.clientName, 1, 120) &&
+        isValidOptionalStr(data, 'eventInfo', 160) &&
+        isNonEmptyStr(data.quote, 1, 1200) &&
+        data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+        data.sortOrder is number &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidFaq(data) {
+      return data.keys().hasAll(['question', 'answer', 'sortOrder', 'createdAt']) &&
+        data.keys().hasOnly(['question', 'answer', 'sortOrder', 'createdAt']) &&
+        isNonEmptyStr(data.question, 1, 300) &&
+        isNonEmptyStr(data.answer, 1, 2000) &&
+        data.sortOrder is number &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidEnquiry(data) {
+      return data.keys().hasAll(['name', 'phone', 'eventType', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'phone', 'email', 'eventType', 'eventDate', 'venue', 'packageName', 'message', 'status', 'createdAt', 'updatedAt']) &&
+        isNonEmptyStr(data.name, 1, 120) &&
+        isNonEmptyStr(data.phone, 8, 32) &&
+        isValidOptionalStr(data, 'email', 160) &&
+        isNonEmptyStr(data.eventType, 1, 120) &&
+        isValidOptionalStr(data, 'eventDate', 60) &&
+        isValidOptionalStr(data, 'venue', 180) &&
+        isValidOptionalStr(data, 'packageName', 120) &&
+        isValidOptionalStr(data, 'message', 1500) &&
+        data.status in ['new', 'contacted', 'booked', 'archived'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // ---------- Connectivity Probe ----------
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // ---------- Admin Allowlist (managed via Console only) ----------
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    // ---------- Public Studio Catalog (Read: public, Write: admin only) ----------
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if true;
+      allow create: if isSignedIn() && isValidId(settingId) && isValidSettings(incoming()) && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isSignedIn() && isValidId(settingId) && isValidSettings(incoming()) && incoming().updatedAt == request.time && isAdmin();
+      allow delete: if false;
+    }
+
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isSignedIn() && isValidId(categoryId) && isValidCategory(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isSignedIn() && isValidId(categoryId) && isValidCategory(incoming()) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'slug', 'description', 'coverUrl', 'sortOrder', 'photoCount', 'updatedAt']) && isAdmin();
+      allow delete: if isSignedIn() && isValidId(categoryId) && isAdmin();
+    }
+
+    match /photos/{photoId} {
+      allow get: if isValidId(photoId);
+      allow list: if true;
+      allow create: if isSignedIn() && isValidId(photoId) && isValidPhoto(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isSignedIn() && isValidId(photoId) && isValidPhoto(incoming()) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'url', 'thumbUrl', 'alt', 'isHero', 'sortOrder', 'updatedAt']) && isAdmin();
+      allow delete: if isSignedIn() && isValidId(photoId) && isAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create: if isSignedIn() && isValidId(serviceId) && isValidService(incoming()) && incoming().createdAt == request.time && isAdmin();
+      allow update: if isSignedIn() && isValidId(serviceId) && isValidService(incoming()) && incoming().createdAt == existing().createdAt && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'slug', 'shortDescription', 'fullDescription', 'coverUrl', 'startingPrice', 'categoryLink', 'sortOrder']) && isAdmin();
+      allow delete: if isSignedIn() && isValidId(serviceId) && isAdmin();
+    }
+
+    match /videos/{videoId} {
+      allow get: if isValidId(videoId);
+      allow list: if true;
+      allow create: if isSignedIn() && isValidId(videoId) && isValidVideo(incoming()) && incoming().createdAt == request.time && isAdmin();
+      allow update: if isSignedIn() && isValidId(videoId) && isValidVideo(incoming()) && incoming().createdAt == existing().createdAt && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'youtubeId', 'venue', 'category', 'thumbnailUrl', 'sortOrder']) && isAdmin();
+      allow delete: if isSignedIn() && isValidId(videoId) && isAdmin();
+    }
+
+    match /packages/{packageId} {
+      allow get: if isValidId(packageId);
+      allow list: if true;
+      allow create: if isSignedIn() && isValidId(packageId) && isValidPackage(incoming()) && incoming().createdAt == request.time && isAdmin();
+      allow update: if isSignedIn() && isValidId(packageId) && isValidPackage(incoming()) && incoming().createdAt == existing().createdAt && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'price', 'subtitle', 'features', 'isFeatured', 'sortOrder']) && isAdmin();
+      allow delete: if isSignedIn() && isValidId(packageId) && isAdmin();
+    }
+
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if true;
+      allow create: if isSignedIn() && isValidId(reviewId) && isValidReview(incoming()) && incoming().createdAt == request.time && isAdmin();
+      allow update: if isSignedIn() && isValidId(reviewId) && isValidReview(incoming()) && incoming().createdAt == existing().createdAt && incoming().diff(existing()).affectedKeys().hasOnly(['clientName', 'eventInfo', 'quote', 'rating', 'sortOrder']) && isAdmin();
+      allow delete: if isSignedIn() && isValidId(reviewId) && isAdmin();
+    }
+
+    match /faqs/{faqId} {
+      allow get: if isValidId(faqId);
+      allow list: if true;
+      allow create: if isSignedIn() && isValidId(faqId) && isValidFaq(incoming()) && incoming().createdAt == request.time && isAdmin();
+      allow update: if isSignedIn() && isValidId(faqId) && isValidFaq(incoming()) && incoming().createdAt == existing().createdAt && incoming().diff(existing()).affectedKeys().hasOnly(['question', 'answer', 'sortOrder']) && isAdmin();
+      allow delete: if isSignedIn() && isValidId(faqId) && isAdmin();
+    }
+
+    // ---------- Private Customer Enquiries (PII Isolation) ----------
+    match /enquiries/{enquiryId} {
+      allow get: if isValidId(enquiryId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(enquiryId) &&
+        isValidEnquiry(incoming()) &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() &&
+        isValidId(enquiryId) &&
+        isValidEnquiry(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if isSignedIn() && isValidId(enquiryId) && isAdmin();
+    }
+  }
+}

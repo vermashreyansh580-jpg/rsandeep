@@ -10,15 +10,25 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import type { CategoryItem, PhotoItem, PhotosChunkResponse } from '../types';
+import {
+  bulkCreatePhotosInFirestore,
+  bulkDeletePhotosInFirestore,
+  bulkMovePhotosInFirestore,
+  createCategoryInFirestore,
+  deleteCategoryInFirestore,
+  fetchPhotosChunk,
+  updateCategoryInFirestore,
+  updatePhotoInFirestore,
+} from '../services/firestoreStudio';
+import type { CategoryItem, EntityId, PhotoItem } from '../types';
 
 interface AdminGalleryTabProps {
-  token: string;
+  getIdToken: () => Promise<string | null>;
   categories: CategoryItem[];
+  isSeedSource?: boolean;
   onContentChange: () => Promise<void>;
   flash: (msg: string) => void;
   setErrorMsg: (msg: string) => void;
-  apiCall: (url: string, options?: RequestInit) => Promise<any>;
 }
 
 interface QueuedFile {
@@ -40,18 +50,30 @@ function cleanTitleFromFilename(name: string): string {
   return name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Studio Photo';
 }
 
+function parseFriendlyError(err: unknown, fallback: string): string {
+  if (!(err instanceof Error)) return fallback;
+  try {
+    const parsed = JSON.parse(err.message) as { error?: string };
+    if (parsed?.error) return parsed.error;
+  } catch {
+    // plain error message
+  }
+  return err.message || fallback;
+}
+
 export default function AdminGalleryTab({
-  token,
+  getIdToken,
   categories,
+  isSeedSource = false,
   onContentChange,
   flash,
   setErrorMsg,
-  apiCall,
 }: AdminGalleryTabProps) {
   // Album creation & editing state
   const [newCatName, setNewCatName] = useState('');
   const [newCatDesc, setNewCatDesc] = useState('');
-  const [editingCatId, setEditingCatId] = useState<number | null>(null);
+  const [editingCatId, setEditingCatId] = useState<EntityId | null>(null);
+  const [editingCatOldName, setEditingCatOldName] = useState('');
   const [editCatName, setEditCatName] = useState('');
   const [editCatDesc, setEditCatDesc] = useState('');
   const [deletingCat, setDeletingCat] = useState<CategoryItem | null>(null);
@@ -78,7 +100,7 @@ export default function AdminGalleryTab({
   const [totalPhotos, setTotalPhotos] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [loadingPhotos, setLoadingPhotos] = useState(false);
-  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [selectedIds, setSelectedIds] = useState<Set<EntityId>>(new Set());
   const [bulkMoveTarget, setBulkMoveTarget] = useState(categories[0]?.name || 'Bridal');
 
   // Inline edit photo state
@@ -100,30 +122,31 @@ export default function AdminGalleryTab({
     }
   }, [categories, uploadCategory, urlCategory, bulkMoveTarget]);
 
-  const fetchAdminPhotos = useCallback(async (cat: string, offset: number, append: boolean) => {
-    setLoadingPhotos(true);
-    try {
-      const qs = new URLSearchParams({
-        category: cat,
-        offset: String(offset),
-        limit: String(ADMIN_CHUNK_LIMIT),
-      });
-      const res = await fetch(`/api/photos?${qs.toString()}`);
-      if (!res.ok) throw new Error('Failed to load photos.');
-      const data = (await res.json()) as PhotosChunkResponse;
-      setPhotos((prev) => {
-        if (!append) return data.photos;
-        const seen = new Set(prev.map((p) => p.id));
-        return [...prev, ...data.photos.filter((p) => !seen.has(p.id))];
-      });
-      setTotalPhotos(data.total);
-      setHasMore(data.hasMore);
-    } catch {
-      setErrorMsg('Failed to load gallery photos.');
-    } finally {
-      setLoadingPhotos(false);
-    }
-  }, [setErrorMsg]);
+  const fetchAdminPhotos = useCallback(
+    async (cat: string, offset: number, append: boolean) => {
+      setLoadingPhotos(true);
+      try {
+        const data = await fetchPhotosChunk({
+          category: cat,
+          offset,
+          limit: ADMIN_CHUNK_LIMIT,
+          useSeedFallback: isSeedSource,
+        });
+        setPhotos((prev) => {
+          if (!append) return data.photos;
+          const seen = new Set(prev.map((p) => p.id));
+          return [...prev, ...data.photos.filter((p) => !seen.has(p.id))];
+        });
+        setTotalPhotos(data.total);
+        setHasMore(data.hasMore);
+      } catch {
+        setErrorMsg('Failed to load gallery photos.');
+      } finally {
+        setLoadingPhotos(false);
+      }
+    },
+    [isSeedSource, setErrorMsg]
+  );
 
   useEffect(() => {
     setSelectedIds(new Set());
@@ -136,88 +159,115 @@ export default function AdminGalleryTab({
     setSelectedIds(new Set());
   };
 
+  const ensureSynced = (): boolean => {
+    if (isSeedSource) {
+      setErrorMsg('Please click "Sync Initial Studio Data to Firestore" above before editing albums or photos.');
+      return false;
+    }
+    return true;
+  };
+
+  // ----- Authenticated helper strictly for Express chunked DSLR upload routes -----
+  const uploadJsonCall = async (url: string, options: RequestInit = {}) => {
+    const bearer = await getIdToken();
+    if (!bearer) throw new Error('Admin session expired. Please sign in again.');
+    const res = await fetch(url, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${bearer}`,
+        ...(options.headers || {}),
+      },
+    });
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!res.ok) {
+      throw new Error(String(data.error || 'Upload request failed.'));
+    }
+    return data;
+  };
+
   // ----- Album / Category Handlers -----
   const handleCreateCategory = async (e: FormEvent) => {
     e.preventDefault();
-    if (!newCatName.trim()) return;
+    if (!newCatName.trim() || !ensureSynced()) return;
     try {
-      const created = await apiCall('/api/admin/categories', {
-        method: 'POST',
-        body: JSON.stringify({ name: newCatName.trim(), description: newCatDesc.trim() }),
+      const created = await createCategoryInFirestore({
+        name: newCatName.trim(),
+        description: newCatDesc.trim(),
       });
       setNewCatName('');
       setNewCatDesc('');
-      if (created?.name) {
-        setUploadCategory(created.name);
-        setFilterCat(created.name);
-      }
+      setUploadCategory(created.name);
+      setFilterCat(created.name);
       await refreshAll();
-      flash(`Album "${created?.name || newCatName}" created.`);
+      flash(`Album "${created.name}" created.`);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Could not create album.');
+      setErrorMsg(parseFriendlyError(err, 'Could not create album.'));
     }
   };
 
   const handleSaveCategoryEdit = async (e: FormEvent) => {
     e.preventDefault();
-    if (editingCatId === null) return;
+    if (editingCatId === null || !ensureSynced()) return;
     try {
-      await apiCall(`/api/admin/categories/${editingCatId}`, {
-        method: 'PUT',
-        body: JSON.stringify({
-          name: editCatName.trim(),
-          description: editCatDesc.trim(),
-        }),
-      });
       const updatedName = editCatName.trim();
+      await updateCategoryInFirestore({
+        id: editingCatId,
+        oldName: editingCatOldName,
+        name: updatedName,
+        description: editCatDesc.trim(),
+      });
       setEditingCatId(null);
+      setEditingCatOldName('');
       if (filterCat !== 'All') setFilterCat(updatedName);
       await refreshAll();
       flash('Album updated.');
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Could not update album.');
+      setErrorMsg(parseFriendlyError(err, 'Could not update album.'));
     }
   };
 
   const handleConfirmDeleteCategory = async () => {
-    if (!deletingCat) return;
+    if (!deletingCat || !ensureSynced()) return;
     try {
-      const params = new URLSearchParams({ mode: deleteCatMode });
-      if (deleteCatMode === 'move' && deleteCatMoveTo) {
-        params.set('moveTo', deleteCatMoveTo);
-      }
-      await apiCall(`/api/admin/categories/${deletingCat.id}?${params.toString()}`, {
-        method: 'DELETE',
+      const moveToCat =
+        deleteCatMode === 'move'
+          ? categories.find((c) => c.name === deleteCatMoveTo && c.id !== deletingCat.id)
+          : undefined;
+      await deleteCategoryInFirestore({
+        cat: deletingCat,
+        mode: deleteCatMode === 'move' && moveToCat ? 'move' : 'delete',
+        moveToCat,
       });
       setDeletingCat(null);
       setFilterCat('All');
       await refreshAll();
       flash(`Album "${deletingCat.name}" deleted.`);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Could not delete album.');
+      setErrorMsg(parseFriendlyError(err, 'Could not delete album.'));
     }
   };
 
   const handleSetAlbumCover = async (photo: PhotoItem) => {
+    if (!ensureSynced()) return;
     const cat = categories.find((c) => c.name.toLowerCase() === photo.category.toLowerCase());
     if (!cat) return;
     try {
-      await apiCall(`/api/admin/categories/${cat.id}`, {
-        method: 'PUT',
-        body: JSON.stringify({
-          name: cat.name,
-          description: cat.description,
-          coverUrl: photo.thumbUrl || photo.url,
-        }),
+      await updateCategoryInFirestore({
+        id: cat.id,
+        oldName: cat.name,
+        name: cat.name,
+        description: cat.description,
+        coverUrl: photo.thumbUrl || photo.url,
       });
       await onContentChange();
       flash(`Updated cover photo for "${cat.name}".`);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Could not update album cover.');
+      setErrorMsg(parseFriendlyError(err, 'Could not update album cover.'));
     }
   };
 
-  // ----- Multi-file Chunked Binary Upload Pipeline (supports 60MB-200MB DSLR files) -----
+  // ----- Multi-file Chunked Binary Upload Pipeline (supports 60MB-300MB DSLR files) -----
   const handleSelectFiles = (e: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
@@ -256,10 +306,13 @@ export default function AdminGalleryTab({
     fileIdx: number,
     totalFiles: number
   ): Promise<{ url: string; thumbUrl: string }> => {
+    const bearer = await getIdToken();
+    if (!bearer) throw new Error('Admin session expired. Please sign in again.');
+
     const defaultChunkSize = 4 * 1024 * 1024;
     const estChunks = Math.max(1, Math.ceil(item.file.size / defaultChunkSize));
 
-    const initRes = await apiCall('/api/admin/uploads/init', {
+    const initRes = await uploadJsonCall('/api/admin/uploads/init', {
       method: 'POST',
       body: JSON.stringify({
         filename: item.file.name,
@@ -267,7 +320,7 @@ export default function AdminGalleryTab({
         totalChunks: estChunks,
       }),
     });
-    const uploadId = initRes.uploadId as string;
+    const uploadId = String(initRes.uploadId || '');
     const chunkSize = Number(initRes.chunkSize) || defaultChunkSize;
     const totalChunks = Math.max(1, Math.ceil(item.file.size / chunkSize));
 
@@ -281,12 +334,12 @@ export default function AdminGalleryTab({
           method: 'PUT',
           headers: {
             'Content-Type': 'application/octet-stream',
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${bearer}`,
           },
           body: blob,
         });
         if (!chunkRes.ok) {
-          const errData = await chunkRes.json().catch(() => ({}));
+          const errData = (await chunkRes.json().catch(() => ({}))) as { error?: string };
           throw new Error(errData.error || `Chunk ${chunkIdx + 1} failed.`);
         }
         const fileFraction = (chunkIdx + 1) / totalChunks;
@@ -298,32 +351,33 @@ export default function AdminGalleryTab({
       }
 
       setProgressLabel(`Optimizing ${fileIdx + 1}/${totalFiles}: ${item.file.name}...`);
-      const completeRes = await apiCall(`/api/admin/uploads/${uploadId}/complete`, {
+      const completeRes = await uploadJsonCall(`/api/admin/uploads/${uploadId}/complete`, {
         method: 'POST',
       });
       return {
-        url: completeRes.url as string,
-        thumbUrl: (completeRes.thumbUrl || completeRes.url) as string,
+        url: String(completeRes.url || ''),
+        thumbUrl: String(completeRes.thumbUrl || completeRes.url || ''),
       };
     } catch (err) {
       await fetch(`/api/admin/uploads/${uploadId}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { Authorization: `Bearer ${bearer}` },
       }).catch(() => {});
       throw err;
     }
   };
 
   const handleUploadQueue = async () => {
-    if (queue.length === 0 || uploading) return;
-    if (!uploadCategory) {
+    if (queue.length === 0 || uploading || !ensureSynced()) return;
+    const targetCat = categories.find((c) => c.name === uploadCategory);
+    if (!targetCat) {
       setErrorMsg('Please create or select an album first.');
       return;
     }
     setUploading(true);
     setErrorMsg('');
     setProgressPct(0);
-    const createdItems: Array<{ title: string; category: string; url: string; thumbUrl: string; isHero: boolean }> = [];
+    const createdItems: Array<{ title: string; url: string; thumbUrl: string; isHero: boolean }> = [];
     const failedNames: string[] = [];
 
     try {
@@ -333,39 +387,35 @@ export default function AdminGalleryTab({
           const uploaded = await uploadSingleFileInChunks(item, i, queue.length);
           createdItems.push({
             title: item.title.trim() || cleanTitleFromFilename(item.file.name),
-            category: uploadCategory,
             url: uploaded.url,
             thumbUrl: uploaded.thumbUrl,
             isHero: item.isHero,
           });
         } catch (err) {
-          failedNames.push(`${item.file.name}: ${err instanceof Error ? err.message : 'failed'}`);
+          failedNames.push(`${item.file.name}: ${parseFriendlyError(err, 'failed')}`);
         }
       }
 
       if (createdItems.length > 0) {
-        await apiCall('/api/admin/photos/bulk-create', {
-          method: 'POST',
-          body: JSON.stringify({
-            category: uploadCategory,
-            items: createdItems,
-          }),
+        await bulkCreatePhotosInFirestore({
+          category: targetCat,
+          items: createdItems,
         });
       }
 
       setQueue([]);
       setProgressPct(100);
       setProgressLabel('');
-      setFilterCat(uploadCategory);
+      setFilterCat(targetCat.name);
       await refreshAll();
 
       if (failedNames.length > 0) {
         setErrorMsg(`Added ${createdItems.length} photos, but ${failedNames.length} failed (${failedNames[0]}).`);
       } else {
-        flash(`Uploaded & optimized ${createdItems.length} full photo(s) into "${uploadCategory}".`);
+        flash(`Uploaded & saved ${createdItems.length} photo(s) into "${targetCat.name}".`);
       }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Batch upload failed.');
+      setErrorMsg(parseFriendlyError(err, 'Batch upload failed.'));
     } finally {
       setUploading(false);
     }
@@ -373,28 +423,36 @@ export default function AdminGalleryTab({
 
   const handleAddByUrl = async (e: FormEvent) => {
     e.preventDefault();
+    if (!ensureSynced()) return;
+    const targetCat = categories.find((c) => c.name === urlCategory);
+    if (!targetCat) {
+      setErrorMsg('Please select an existing album.');
+      return;
+    }
     try {
-      await apiCall('/api/admin/photos', {
-        method: 'POST',
-        body: JSON.stringify({
-          title: urlTitle.trim(),
-          category: urlCategory,
-          url: urlValue.trim(),
-          isHero: urlHero,
-        }),
+      await bulkCreatePhotosInFirestore({
+        category: targetCat,
+        items: [
+          {
+            title: urlTitle.trim(),
+            url: urlValue.trim(),
+            thumbUrl: '',
+            isHero: urlHero,
+          },
+        ],
       });
       setUrlTitle('');
       setUrlValue('');
       setUrlHero(false);
       await refreshAll();
-      flash('Photo added to album.');
+      flash('Photo added to Firestore album.');
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Could not add photo.');
+      setErrorMsg(parseFriendlyError(err, 'Could not add photo.'));
     }
   };
 
   // ----- Existing Photos Bulk & Single Handlers -----
-  const toggleSelect = (id: number) => {
+  const toggleSelect = (id: EntityId) => {
     setSelectedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -412,42 +470,50 @@ export default function AdminGalleryTab({
   };
 
   const handleBulkMove = async () => {
-    const ids = Array.from(selectedIds);
-    if (ids.length === 0 || !bulkMoveTarget) return;
+    if (!ensureSynced()) return;
+    const selectedPhotos = photos.filter((p) => selectedIds.has(p.id));
+    const targetCat = categories.find((c) => c.name === bulkMoveTarget);
+    if (selectedPhotos.length === 0 || !targetCat) return;
     try {
-      await apiCall('/api/admin/photos/bulk-move', {
-        method: 'POST',
-        body: JSON.stringify({ ids, category: bulkMoveTarget }),
+      await bulkMovePhotosInFirestore({
+        photos: selectedPhotos,
+        targetCat,
+        categories,
       });
       await refreshAll();
-      flash(`Moved ${ids.length} photo(s) to "${bulkMoveTarget}".`);
+      flash(`Moved ${selectedPhotos.length} photo(s) to "${targetCat.name}".`);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Move failed.');
+      setErrorMsg(parseFriendlyError(err, 'Move failed.'));
     }
   };
 
   const handleBulkDelete = async () => {
-    const ids = Array.from(selectedIds);
-    if (ids.length === 0) return;
+    if (!ensureSynced()) return;
+    const selectedPhotos = photos.filter((p) => selectedIds.has(p.id));
+    if (selectedPhotos.length === 0) return;
     try {
-      await apiCall('/api/admin/photos/bulk-delete', {
-        method: 'POST',
-        body: JSON.stringify({ ids }),
+      await bulkDeletePhotosInFirestore({
+        photos: selectedPhotos,
+        categories,
       });
       await refreshAll();
-      flash(`Deleted ${ids.length} photo(s).`);
+      flash(`Deleted ${selectedPhotos.length} photo(s).`);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Bulk delete failed.');
+      setErrorMsg(parseFriendlyError(err, 'Bulk delete failed.'));
     }
   };
 
   const handleDeleteSingle = async (photo: PhotoItem) => {
+    if (!ensureSynced()) return;
     try {
-      await apiCall(`/api/admin/photos/${photo.id}`, { method: 'DELETE' });
+      await bulkDeletePhotosInFirestore({
+        photos: [photo],
+        categories,
+      });
       await refreshAll();
       flash(`Deleted "${photo.title}".`);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Delete failed.');
+      setErrorMsg(parseFriendlyError(err, 'Delete failed.'));
     }
   };
 
@@ -460,28 +526,32 @@ export default function AdminGalleryTab({
 
   const handleSaveEditPhoto = async (e: FormEvent) => {
     e.preventDefault();
-    if (!editingPhoto) return;
+    if (!editingPhoto || !ensureSynced()) return;
     try {
-      await apiCall(`/api/admin/photos/${editingPhoto.id}`, {
-        method: 'PUT',
-        body: JSON.stringify({
-          title: editPhotoTitle.trim(),
-          category: editPhotoCat,
-          url: editingPhoto.url,
-          thumbUrl: editingPhoto.thumbUrl || '',
-          isHero: editPhotoHero,
-        }),
+      await updatePhotoInFirestore({
+        photo: editingPhoto,
+        title: editPhotoTitle.trim(),
+        categoryName: editPhotoCat,
+        categories,
+        isHero: editPhotoHero,
       });
       setEditingPhoto(null);
       await refreshAll();
       flash('Photo updated.');
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Could not update photo.');
+      setErrorMsg(parseFriendlyError(err, 'Could not update photo.'));
     }
   };
 
   return (
     <div className="space-y-6">
+      {isSeedSource && (
+        <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900">
+          Viewing starter studio photos right now. Click <strong>Sync Initial Studio Data to Firestore</strong> above
+          before creating, editing, or deleting albums and photos.
+        </div>
+      )}
+
       {/* 1. Album / Category Manager */}
       <div className="p-4 bg-[#FAF8F5] border border-stone-200 rounded-lg space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -568,6 +638,7 @@ export default function AdminGalleryTab({
                       type="button"
                       onClick={() => {
                         setEditingCatId(cat.id);
+                        setEditingCatOldName(cat.name);
                         setEditCatName(cat.name);
                         setEditCatDesc(cat.description);
                       }}
@@ -668,7 +739,7 @@ export default function AdminGalleryTab({
               Bulk Upload Photos (Multiple at Once)
             </h3>
             <p className="text-xs text-stone-600">
-              Select multiple DSLR photos at once (JPEG, PNG, WebP — up to 300 MB each). Files upload in 4 MB chunks and auto-optimize full uncropped + fast thumbnail copies.
+              Select multiple DSLR photos at once (JPEG, PNG, WebP — up to 300 MB each). Files upload in 4 MB chunks, optimize uncropped copies, and save directly into Firestore.
             </p>
           </div>
           <button

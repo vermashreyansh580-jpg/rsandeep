@@ -1,0 +1,223 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Public studio configuration, branding, contact details, addresses, and SEO metadata.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "heroHeading": { "type": "string", "maxLength": 200 },
+        "heroSubheading": { "type": "string", "maxLength": 260 },
+        "aboutHeading": { "type": "string", "maxLength": 120 },
+        "aboutBody": { "type": "string", "maxLength": 2000 },
+        "aboutExtended": { "type": "string", "maxLength": 2000 },
+        "founderName": { "type": "string", "maxLength": 120 },
+        "founderRole": { "type": "string", "maxLength": 160 },
+        "founderQuote": { "type": "string", "maxLength": 500 },
+        "founderBio": { "type": "string", "maxLength": 2000 },
+        "primaryPhone": { "type": "string", "maxLength": 40 },
+        "secondaryPhone": { "type": "string", "maxLength": 40 },
+        "maharajganjPhone": { "type": "string", "maxLength": 40 },
+        "whatsappNumber": { "type": "string", "maxLength": 24 },
+        "email": { "type": "string", "maxLength": 160 },
+        "instagramUrl": { "type": "string", "maxLength": 500 },
+        "instagramHandle": { "type": "string", "maxLength": 80 },
+        "youtubeUrl": { "type": "string", "maxLength": 500 },
+        "facebookUrl": { "type": "string", "maxLength": 500 },
+        "gorakhpurAddress": { "type": "string", "maxLength": 400 },
+        "gorakhpurMapsUrl": { "type": "string", "maxLength": 500 },
+        "maharajganjAddress": { "type": "string", "maxLength": 400 },
+        "maharajganjMapsUrl": { "type": "string", "maxLength": 500 },
+        "heroVideoUrl": { "type": "string", "maxLength": 500 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "domainUrl": { "type": "string", "maxLength": 300 },
+        "alternateDomain": { "type": "string", "maxLength": 300 },
+        "experienceYears": { "type": "string", "maxLength": 30 },
+        "filmsDelivered": { "type": "string", "maxLength": 30 },
+        "instagramFollowers": { "type": "string", "maxLength": 30 },
+        "serviceAreas": { "type": "string", "maxLength": 2000 },
+        "seeded": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["brandName", "primaryPhone", "whatsappNumber", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Portfolio album/category card containing cover preview, description, and cached photo count.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[a-z0-9-]+$" },
+        "description": { "type": "string", "maxLength": 300 },
+        "coverUrl": { "type": "string", "maxLength": 500 },
+        "sortOrder": { "type": "number" },
+        "photoCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "sortOrder", "photoCount", "createdAt", "updatedAt"]
+    },
+    "Photo": {
+      "title": "Photo",
+      "description": "Single portfolio photograph referencing full uncropped and thumbnail URLs.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "thumbUrl": { "type": "string", "maxLength": 500 },
+        "alt": { "type": "string", "maxLength": 300 },
+        "isHero": { "type": "number" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "url", "isHero", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Photography or cinematography service offering displayed on the homepage.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[a-z0-9-]+$" },
+        "shortDescription": { "type": "string", "maxLength": 500 },
+        "fullDescription": { "type": "string", "maxLength": 1500 },
+        "coverUrl": { "type": "string", "maxLength": 500 },
+        "startingPrice": { "type": "string", "maxLength": 80 },
+        "categoryLink": { "type": "string", "maxLength": 80 },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "slug", "sortOrder", "createdAt"]
+    },
+    "Video": {
+      "title": "Video",
+      "description": "YouTube wedding highlight film or teaser.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "youtubeId": { "type": "string", "minLength": 6, "maxLength": 20, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "venue": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 60 },
+        "thumbnailUrl": { "type": "string", "maxLength": 500 },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "youtubeId", "category", "sortOrder", "createdAt"]
+    },
+    "Package": {
+      "title": "Package",
+      "description": "Pricing package card with deliverables list.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "price": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "subtitle": { "type": "string", "maxLength": 160 },
+        "features": { "type": "string", "maxLength": 2000 },
+        "isFeatured": { "type": "number" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "price", "isFeatured", "sortOrder", "createdAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Verified client testimonial.",
+      "type": "object",
+      "properties": {
+        "clientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "eventInfo": { "type": "string", "maxLength": 160 },
+        "quote": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "rating": { "type": "number" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientName", "quote", "rating", "sortOrder", "createdAt"]
+    },
+    "Faq": {
+      "title": "Faq",
+      "description": "SEO/AEO frequently asked question and answer.",
+      "type": "object",
+      "properties": {
+        "question": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "answer": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["question", "answer", "sortOrder", "createdAt"]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Private customer booking enquiry containing PII (readable and manageable only by studio admin).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "email": { "type": "string", "maxLength": 160 },
+        "eventType": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "eventDate": { "type": "string", "maxLength": 60 },
+        "venue": { "type": "string", "maxLength": 180 },
+        "packageName": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["new", "contacted", "booked", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone", "eventType", "status", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin allowlist entry keyed by Firebase Auth UID (managed outside public client writes).",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["admin"] },
+        "email": { "type": "string", "maxLength": 160 }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Studio public configuration document (`studio`). Public read, admin write."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Portfolio album categories with cover URLs and cached photo counts."
+    },
+    "/photos/{photoId}": {
+      "schema": { "$ref": "#/entities/Photo" },
+      "description": "Full uncropped and thumbnail portfolio photo records queried in chunks by category."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Studio services offered on the landing page."
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/Video" },
+      "description": "Curated YouTube wedding films and teasers."
+    },
+    "/packages/{packageId}": {
+      "schema": { "$ref": "#/entities/Package" },
+      "description": "Transparent wedding & maternity pricing packages."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Client testimonials displayed publicly."
+    },
+    "/faqs/{faqId}": {
+      "schema": { "$ref": "#/entities/Faq" },
+      "description": "SEO/AEO FAQ entries."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Private customer booking enquiries (PII). Public create-only with status=new; admin-only read/update/delete."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin UID allowlist. Self-get allowed to check status; all client writes forbidden."
+    }
+  }
+}

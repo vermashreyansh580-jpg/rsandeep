@@ -1,3 +1,5 @@
+export type EntityId = string | number;
+
 export interface SiteSettings {
   brandName: string;
   tagline: string;
@@ -34,7 +36,7 @@ export interface SiteSettings {
 }
 
 export interface CategoryItem {
-  id: number;
+  id: EntityId;
   name: string;
   slug: string;
   description: string;
@@ -44,7 +46,7 @@ export interface CategoryItem {
 }
 
 export interface PhotoItem {
-  id: number;
+  id: EntityId;
   title: string;
   category: string;
   url: string;
@@ -61,10 +63,11 @@ export interface PhotosChunkResponse {
   offset: number;
   limit: number;
   hasMore: boolean;
+  lastCursor?: unknown;
 }
 
 export interface ServiceItem {
-  id: number;
+  id: EntityId;
   title: string;
   slug: string;
   shortDescription: string;
@@ -76,7 +79,7 @@ export interface ServiceItem {
 }
 
 export interface VideoItem {
-  id: number;
+  id: EntityId;
   title: string;
   youtubeId: string;
   venue: string;
@@ -86,7 +89,7 @@ export interface VideoItem {
 }
 
 export interface PackageItem {
-  id: number;
+  id: EntityId;
   name: string;
   price: string;
   subtitle: string;
@@ -96,7 +99,7 @@ export interface PackageItem {
 }
 
 export interface ReviewItem {
-  id: number;
+  id: EntityId;
   clientName: string;
   eventInfo: string;
   quote: string;
@@ -105,14 +108,14 @@ export interface ReviewItem {
 }
 
 export interface FaqItem {
-  id: number;
+  id: EntityId;
   question: string;
   answer: string;
   sortOrder: number;
 }
 
 export interface EnquiryItem {
-  id: number;
+  id: EntityId;
   name: string;
   phone: string;
   email: string;
@@ -135,4 +138,5 @@ export interface StudioContent {
   packages: PackageItem[];
   reviews: ReviewItem[];
   faqs: FaqItem[];
+  source?: 'firestore' | 'seed';
 }

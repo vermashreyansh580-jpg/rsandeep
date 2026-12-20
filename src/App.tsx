@@ -15,7 +15,8 @@ import GallerySection from './components/GallerySection';
 import Header from './components/Header';
 import HeroSlider from './components/HeroSlider';
 import VideosSection from './components/VideosSection';
-import type { PhotoItem, PhotosChunkResponse, ServiceItem, StudioContent } from './types';
+import { fetchPhotosChunk, fetchStudioContent, submitEnquiryToFirestore } from './services/firestoreStudio';
+import type { EntityId, PhotoItem, ServiceItem, StudioContent } from './types';
 import { buildEnquiryWhatsAppMessage, buildJsonLdSchema, buildWhatsAppUrl, parseServiceAreas, safeHref } from './utils/seo';
 
 export default function App() {
@@ -26,7 +27,7 @@ export default function App() {
   const [awardsPhotos, setAwardsPhotos] = useState<PhotoItem[]>([]);
   const [aboutExpanded, setAboutExpanded] = useState(false);
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
-  const [openFaqId, setOpenFaqId] = useState<number | null>(null);
+  const [openFaqId, setOpenFaqId] = useState<EntityId | null>(null);
   const [adminOpen, setAdminOpen] = useState(false);
 
   // Enquiry Form State
@@ -45,26 +46,26 @@ export default function App() {
 
   const fetchContent = useCallback(async () => {
     try {
-      const res = await fetch('/api/content');
-      if (!res.ok) throw new Error('Failed to load studio content.');
-      const data = (await res.json()) as StudioContent;
+      const data = await fetchStudioContent();
       setContent(data);
       setGalleryRefreshToken((n) => n + 1);
       setLoadError('');
-      if (data.faqs.length > 0 && openFaqId === null) {
-        setOpenFaqId(data.faqs[0].id);
-      }
-      // Load small awards/BTS strip independently so main content payload stays tiny
-      fetch('/api/photos?category=Studio%20%26%20Awards&offset=0&limit=6')
-        .then((r) => (r.ok ? r.json() : null))
-        .then((chunk: PhotosChunkResponse | null) => {
+      setOpenFaqId((prev) => (prev === null && data.faqs.length > 0 ? data.faqs[0].id : prev));
+      // Load small awards/BTS strip independently so initial load stays fast
+      fetchPhotosChunk({
+        category: 'Studio & Awards',
+        offset: 0,
+        limit: 6,
+        useSeedFallback: data.source === 'seed',
+      })
+        .then((chunk) => {
           if (chunk?.photos) setAwardsPhotos(chunk.photos);
         })
         .catch(() => {});
     } catch {
       setLoadError('Unable to load studio content. Please refresh the page.');
     }
-  }, [openFaqId]);
+  }, []);
 
   useEffect(() => {
     fetchContent();
@@ -142,26 +143,16 @@ export default function App() {
 
     setEnqSubmitting(true);
     try {
-      const res = await fetch('/api/enquiries', {
-        method: 'POST',
-        keepalive: true,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: trimmedName,
-          phone: trimmedPhone,
-          email: enqEmail,
-          eventType: enqEventType,
-          packageName: enqPackage,
-          eventDate: enqDate,
-          venue: enqVenue,
-          message: enqMessage,
-        }),
+      await submitEnquiryToFirestore({
+        name: trimmedName,
+        phone: trimmedPhone,
+        email: enqEmail,
+        eventType: enqEventType,
+        packageName: enqPackage,
+        eventDate: enqDate,
+        venue: enqVenue,
+        message: enqMessage,
       });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) {
-        setEnqError(data.error || 'Could not save enquiry.');
-        return;
-      }
 
       setEnqWhatsAppUrl(waUrl);
       setEnqSuccess('Enquiry saved and WhatsApp opened with your details ready to send.');
@@ -356,6 +347,7 @@ export default function App() {
           activeCategory={galleryCategory}
           onCategoryChange={setGalleryCategory}
           refreshToken={galleryRefreshToken}
+          isSeedSource={content.source === 'seed'}
         />
 
         {/* 5. Real YouTube Wedding Films & Videos */}
@@ -605,7 +597,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* 10. Direct Booking Enquiry Form (saved to SQLite + WhatsApp handoff) */}
+        {/* 10. Direct Booking Enquiry Form (saved to Firestore + WhatsApp handoff) */}
         <section id="contact" className="py-20 md:py-24 bg-white border-t border-stone-200">
           <div className="max-w-3xl mx-auto px-5 sm:px-8">
             <div className="text-center">
