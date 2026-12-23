@@ -89,7 +89,7 @@ test('parseServiceAreas splits and trims Gorakhpur localities', () => {
   assert.deepEqual(result, ['Golghar', 'Civil Lines', 'Nauka Vihar']);
 });
 
-test('buildJsonLdSchema generates PhotographyBusiness and FAQPage graph', () => {
+test('buildJsonLdSchema generates valid ProfessionalService and FAQPage graph without self-serving reviews', () => {
   const settings = {
     brandName: 'R Sandeep Photography',
     tagline: 'A Complete Wedding Solution',
@@ -134,6 +134,10 @@ test('buildJsonLdSchema generates PhotographyBusiness and FAQPage graph', () => 
 
   const graph = schema['@graph'] as Array<Record<string, unknown>>;
   assert.equal(graph.length, 2);
-  assert.equal(graph[0]['@type'], 'PhotographyBusiness');
+  assert.equal(graph[0]['@type'], 'ProfessionalService');
+  assert.equal('review' in graph[0], false);
+  assert.equal('aggregateRating' in graph[0], false);
+  const catalog = graph[0]['hasOfferCatalog'] as { itemListElement: Array<Record<string, unknown>> };
+  assert.equal((catalog.itemListElement[0]['itemOffered'] as Record<string, unknown>)['@type'], 'Service');
   assert.equal(graph[1]['@type'], 'FAQPage');
 });

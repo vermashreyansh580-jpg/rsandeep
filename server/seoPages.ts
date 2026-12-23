@@ -282,7 +282,7 @@ export function buildLlmsFullText(bundle: SeoBundle): string {
 }
 
 function buildSharedJsonLd(bundle: SeoBundle, pageType: 'AboutPage' | 'WebPage', pagePath: string, title: string): string {
-  const { settings: s, packages, reviews, faqs } = bundle;
+  const { settings: s, packages, faqs } = bundle;
   const base = (s.domainUrl || 'https://rsandeepphotography.com').replace(/\/$/, '');
   const areas = splitAreas(s.serviceAreas);
   return safeJsonForScript({
@@ -297,7 +297,7 @@ function buildSharedJsonLd(bundle: SeoBundle, pageType: 'AboutPage' | 'WebPage',
         about: { '@id': `${base}/#business` },
       },
       {
-        '@type': 'PhotographyBusiness',
+        '@type': 'ProfessionalService',
         '@id': `${base}/#business`,
         name: s.brandName,
         alternateName: [s.tagline, s.alternateDomain.replace(/^https?:\/\//, '')],
@@ -335,18 +335,17 @@ function buildSharedJsonLd(bundle: SeoBundle, pageType: 'AboutPage' | 'WebPage',
           name: 'Wedding & Photography Packages in Gorakhpur',
           itemListElement: packages.map((pkg) => ({
             '@type': 'Offer',
-            name: pkg.name,
-            description: pkg.subtitle,
+            url: `${base}/#packages`,
             price: pkg.price.replace(/[^\d]/g, ''),
             priceCurrency: 'INR',
+            itemOffered: {
+              '@type': 'Service',
+              name: pkg.name,
+              description: pkg.subtitle,
+              provider: { '@id': `${base}/#business` },
+            },
           })),
         },
-        review: reviews.map((r) => ({
-          '@type': 'Review',
-          author: { '@type': 'Person', name: r.clientName },
-          reviewBody: r.quote,
-          reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5 },
-        })),
       },
       {
         '@type': 'FAQPage',

@@ -71,7 +71,7 @@ export default function App() {
     fetchContent();
   }, [fetchContent]);
 
-  // Inject live Schema.org JSON-LD (PhotographyBusiness + FAQPage + Offers + Reviews) for SEO/AEO/GEO
+  // Inject live Schema.org JSON-LD (ProfessionalService + OfferCatalog + FAQPage) for clean Search Console validation
   useEffect(() => {
     if (!content) return;
     const scriptId = 'rsandeep-live-jsonld';

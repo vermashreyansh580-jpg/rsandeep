@@ -105,9 +105,9 @@ export function buildJsonLdSchema(params: {
   settings: SiteSettings;
   faqs: FaqItem[];
   packages: PackageItem[];
-  reviews: ReviewItem[];
+  reviews?: ReviewItem[];
 }): Record<string, unknown> {
-  const { settings, faqs, packages, reviews } = params;
+  const { settings, faqs, packages } = params;
   const canonical = (settings.domainUrl || 'https://rsandeepphotography.com').replace(/\/$/, '');
   const areas = parseServiceAreas(settings.serviceAreas);
 
@@ -115,7 +115,7 @@ export function buildJsonLdSchema(params: {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'PhotographyBusiness',
+        '@type': 'ProfessionalService',
         '@id': `${canonical}/#business`,
         name: settings.brandName,
         alternateName: [settings.tagline, settings.alternateDomain.replace(/^https?:\/\//, '')],
@@ -167,18 +167,17 @@ export function buildJsonLdSchema(params: {
           name: 'Wedding & Photography Packages in Gorakhpur',
           itemListElement: packages.map((pkg) => ({
             '@type': 'Offer',
-            name: pkg.name,
-            description: pkg.subtitle,
+            url: `${canonical}/#packages`,
             price: pkg.price.replace(/[^\d]/g, ''),
             priceCurrency: 'INR',
+            itemOffered: {
+              '@type': 'Service',
+              name: pkg.name,
+              description: pkg.subtitle,
+              provider: { '@id': `${canonical}/#business` },
+            },
           })),
         },
-        review: reviews.map((r) => ({
-          '@type': 'Review',
-          author: { '@type': 'Person', name: r.clientName },
-          reviewBody: r.quote,
-          reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5 },
-        })),
       },
       {
         '@type': 'FAQPage',

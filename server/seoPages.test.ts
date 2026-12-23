@@ -52,7 +52,8 @@ test('renderAboutPageHtml and renderStudioGuideHtml render complete escaped sema
   const aboutHtml = renderAboutPageHtml(SAMPLE_BUNDLE);
   assert.ok(aboutHtml.includes('<title>About R Sandeep Photography'));
   assert.ok(aboutHtml.includes('"@type":"AboutPage"'));
-  assert.ok(aboutHtml.includes('"@type":"PhotographyBusiness"'));
+  assert.ok(aboutHtml.includes('"@type":"ProfessionalService"'));
+  assert.equal(aboutHtml.includes('"@type":"Review"'), false);
   assert.ok(aboutHtml.includes('"@type":"FAQPage"'));
   assert.ok(aboutHtml.includes('Maternity Photoshoot Special'));
 
