@@ -140,4 +140,5 @@ test('buildJsonLdSchema generates valid ProfessionalService and FAQPage graph wi
   const catalog = graph[0]['hasOfferCatalog'] as { itemListElement: Array<Record<string, unknown>> };
   assert.equal((catalog.itemListElement[0]['itemOffered'] as Record<string, unknown>)['@type'], 'Service');
   assert.equal(graph[1]['@type'], 'FAQPage');
+  assert.equal(JSON.stringify(schema).includes('rsandeep.com'), false);
 });

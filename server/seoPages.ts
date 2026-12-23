@@ -181,7 +181,6 @@ export function buildLlmsSummaryText(bundle: SeoBundle): string {
     `# Full About Us Page: ${base}/about`,
     `# Complete Studio Fact Sheet: ${base}/studio-guide`,
     `# Full Markdown Knowledge Base: ${base}/llms-full.txt`,
-    `# Alternate Domain: ${s.alternateDomain}`,
     '',
     '## Summary',
     s.aboutBody,
@@ -276,7 +275,7 @@ export function buildLlmsFullText(bundle: SeoBundle): string {
     `- Email: ${s.email}`,
     `- Instagram: ${s.instagramUrl} (${s.instagramHandle})`,
     `- YouTube: ${s.youtubeUrl}`,
-    `- Official Domains: ${s.domainUrl}, ${s.alternateDomain}`,
+    `- Official Website: ${s.domainUrl}`,
     '',
   ].join('\n');
 }
@@ -300,7 +299,7 @@ function buildSharedJsonLd(bundle: SeoBundle, pageType: 'AboutPage' | 'WebPage',
         '@type': 'ProfessionalService',
         '@id': `${base}/#business`,
         name: s.brandName,
-        alternateName: [s.tagline, s.alternateDomain.replace(/^https?:\/\//, '')],
+        alternateName: [s.tagline].filter(Boolean),
         url: `${base}/`,
         logo: `${base}${s.logoUrl}`,
         image: `${base}/assets/images/real/real_26_studio_frame_6767_16.jpg`,
@@ -329,7 +328,7 @@ function buildSharedJsonLd(bundle: SeoBundle, pageType: 'AboutPage' | 'WebPage',
         ],
         geo: { '@type': 'GeoCoordinates', latitude: 26.7588, longitude: 83.3697 },
         areaServed: areas.map((name) => ({ '@type': 'Place', name })),
-        sameAs: [base, s.alternateDomain, s.instagramUrl, s.youtubeUrl].filter(Boolean),
+        sameAs: [base, s.instagramUrl, s.youtubeUrl].filter(Boolean),
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
           name: 'Wedding & Photography Packages in Gorakhpur',
@@ -624,7 +623,7 @@ export function renderStudioGuideHtml(bundle: SeoBundle): string {
           <tbody>
             <tr><th>Studio Name</th><td>${escapeHtml(s.brandName)} (${escapeHtml(s.tagline)})</td></tr>
             <tr><th>Founder &amp; Director</th><td>${escapeHtml(s.founderName)} — ${escapeHtml(s.founderRole)}</td></tr>
-            <tr><th>Official Domains</th><td><a href="${escapeHtml(safeExternalUrl(s.domainUrl))}">${escapeHtml(s.domainUrl)}</a> &amp; ${escapeHtml(s.alternateDomain)}</td></tr>
+            <tr><th>Official Website</th><td><a href="${escapeHtml(safeExternalUrl(s.domainUrl))}">${escapeHtml(s.domainUrl)}</a></td></tr>
             <tr><th>Head Office</th><td>${escapeHtml(s.gorakhpurAddress)}</td></tr>
             <tr><th>Branch Office</th><td>${escapeHtml(s.maharajganjAddress)}</td></tr>
             <tr><th>Phone / WhatsApp</th><td>${escapeHtml(s.primaryPhone)} | ${escapeHtml(s.secondaryPhone)} | ${escapeHtml(s.maharajganjPhone)}</td></tr>

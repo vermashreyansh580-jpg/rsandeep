@@ -65,7 +65,7 @@ export const INITIAL_SETTINGS: SeedSettings = {
   heroVideoUrl: '/assets/video/hero_bg.mp4',
   logoUrl: '/assets/images/logo.png',
   domainUrl: 'https://rsandeepphotography.com',
-  alternateDomain: 'https://rsandeep.com',
+  alternateDomain: '',
   experienceYears: '10+',
   filmsDelivered: '187+',
   instagramFollowers: '10K+',

@@ -61,4 +61,13 @@ test('renderAboutPageHtml and renderStudioGuideHtml render complete escaped sema
   assert.ok(guideHtml.includes('Packages Comparison Table'));
   assert.ok(guideHtml.includes('Published Real Wedding &amp; Event Films'));
   assert.ok(guideHtml.includes('/llms-full.txt'));
+
+  const withOldDomain: SeoBundle = {
+    ...SAMPLE_BUNDLE,
+    settings: { ...INITIAL_SETTINGS, alternateDomain: 'https://rsandeep.com' },
+  };
+  assert.equal(buildLlmsSummaryText(withOldDomain).includes('rsandeep.com'), false);
+  assert.equal(buildLlmsFullText(withOldDomain).includes('rsandeep.com'), false);
+  assert.equal(renderAboutPageHtml(withOldDomain).includes('rsandeep.com'), false);
+  assert.equal(renderStudioGuideHtml(withOldDomain).includes('rsandeep.com'), false);
 });

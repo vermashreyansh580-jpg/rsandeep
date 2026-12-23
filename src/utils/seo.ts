@@ -118,7 +118,7 @@ export function buildJsonLdSchema(params: {
         '@type': 'ProfessionalService',
         '@id': `${canonical}/#business`,
         name: settings.brandName,
-        alternateName: [settings.tagline, settings.alternateDomain.replace(/^https?:\/\//, '')],
+        alternateName: [settings.tagline].filter(Boolean),
         url: `${canonical}/`,
         logo: `${canonical}${settings.logoUrl}`,
         image: `${canonical}/assets/images/real/real_26_studio_frame_6767_16.jpg`,
@@ -161,7 +161,7 @@ export function buildJsonLdSchema(params: {
           closes: '21:00',
         },
         areaServed: areas.map((name) => ({ '@type': 'Place', name })),
-        sameAs: [canonical, settings.alternateDomain, settings.instagramUrl, settings.youtubeUrl].filter(Boolean),
+        sameAs: [canonical, settings.instagramUrl, settings.youtubeUrl].filter(Boolean),
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
           name: 'Wedding & Photography Packages in Gorakhpur',
