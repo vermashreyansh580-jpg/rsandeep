@@ -126,6 +126,18 @@ export function buildJsonLdSchema(params: {
         telephone: settings.primaryPhone,
         email: settings.email,
         priceRange: '₹6,500 - ₹1,20,000',
+        award: [
+          'State Photography & Videography Association UP Awardee',
+          'Digitek & Viltrox Certified Cinematographer',
+        ],
+        knowsAbout: [
+          'Wedding Photography in Gorakhpur',
+          'Candid Wedding Photography',
+          '4K Cinematic Wedding Films',
+          'Pre-Wedding Shoot at Nauka Vihar',
+          'Maternity Photoshoot',
+          'Bridal Editorial Portraits',
+        ],
         founder: {
           '@type': 'Person',
           name: settings.founderName,

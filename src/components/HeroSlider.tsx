@@ -51,6 +51,9 @@ export default function HeroSlider({ slides, settings, onExploreClick, onBookCli
             <img
               src={slide.url}
               alt={slide.alt}
+              loading={idx === 0 ? 'eager' : 'lazy'}
+              fetchPriority={idx === 0 ? 'high' : 'auto'}
+              decoding="async"
               className="w-full h-full object-cover object-center md:object-[62%_24%]"
               referrerPolicy="no-referrer"
             />
@@ -69,7 +72,9 @@ export default function HeroSlider({ slides, settings, onExploreClick, onBookCli
             {settings.tagline} · Gorakhpur &amp; Maharajganj
           </p>
           <h1 className="font-display text-white text-[clamp(2.15rem,4.5vw,3.75rem)] font-semibold leading-[1.08] tracking-tight text-balance">
-            {settings.heroHeading.replace(/Fine-Art/g, 'Fine\u2011Art')}
+            {/timeless wedding cinema/i.test(settings.heroHeading)
+              ? 'Best Wedding Photographer & 4K Cinema in Gorakhpur'
+              : settings.heroHeading.replace(/Fine-Art/g, 'Fine\u2011Art')}
           </h1>
           <p className="mt-4 text-sm sm:text-base text-white/90 max-w-xl leading-relaxed">
             Best wedding &amp; candid photography studio in Golghar, Gorakhpur. Capturing unscripted bridal portraits,

@@ -283,7 +283,13 @@ export async function fetchStudioContent(): Promise<StudioContent> {
     }
 
     const settingsData = settingsSnap?.exists() ? (settingsSnap.data() as Partial<SiteSettings>) : {};
-    const settings: SiteSettings = { ...seed.settings, ...settingsData };
+    const mergedSettings: SiteSettings = { ...seed.settings, ...settingsData };
+    const settings: SiteSettings = {
+      ...mergedSettings,
+      maharajganjPhone: /9551356171/.test(mergedSettings.maharajganjPhone || '')
+        ? '+91 94153 62280'
+        : mergedSettings.maharajganjPhone,
+    };
 
     const categories: CategoryItem[] =
       catsSnap && !catsSnap.empty
@@ -754,9 +760,9 @@ export async function saveSettingsInFirestore(settings: SiteSettings): Promise<v
       founderRole: clampStr(settings.founderRole, 160),
       founderQuote: clampStr(settings.founderQuote, 500),
       founderBio: clampStr(settings.founderBio, 2000),
-      primaryPhone: clampStr(settings.primaryPhone, 40) || '+91 9415362280',
+      primaryPhone: clampStr(settings.primaryPhone, 40) || '+91 94153 62280',
       secondaryPhone: clampStr(settings.secondaryPhone, 40),
-      maharajganjPhone: clampStr(settings.maharajganjPhone, 40),
+      maharajganjPhone: clampStr(settings.maharajganjPhone, 40) || '+91 94153 62280',
       whatsappNumber: clampStr(settings.whatsappNumber, 24) || '919415362280',
       email: clampStr(settings.email, 160),
       instagramUrl: cleanUrl(settings.instagramUrl),

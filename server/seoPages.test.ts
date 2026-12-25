@@ -10,7 +10,23 @@ import {
   safeJsonForScript,
   type SeoBundle,
 } from './seoPages';
-import { INITIAL_FAQS, INITIAL_PACKAGES, INITIAL_REVIEWS, INITIAL_SERVICES, INITIAL_SETTINGS, INITIAL_VIDEOS } from './seed';
+import {
+  buildHomepagePrerenderHtml,
+  buildImageSitemapXml,
+  buildRobotsTxt,
+  buildSitemapXml,
+  renderServiceLandingPageHtml,
+  SERVICE_LANDING_SLUGS,
+} from './seoLandingPages';
+import {
+  INITIAL_FAQS,
+  INITIAL_PACKAGES,
+  INITIAL_PHOTOS,
+  INITIAL_REVIEWS,
+  INITIAL_SERVICES,
+  INITIAL_SETTINGS,
+  INITIAL_VIDEOS,
+} from './seed';
 
 const SAMPLE_BUNDLE: SeoBundle = {
   settings: INITIAL_SETTINGS,
@@ -70,4 +86,46 @@ test('renderAboutPageHtml and renderStudioGuideHtml render complete escaped sema
   assert.equal(buildLlmsFullText(withOldDomain).includes('rsandeep.com'), false);
   assert.equal(renderAboutPageHtml(withOldDomain).includes('rsandeep.com'), false);
   assert.equal(renderStudioGuideHtml(withOldDomain).includes('rsandeep.com'), false);
+});
+
+test('buildRobotsTxt, buildSitemapXml, and buildImageSitemapXml emit valid crawlable files with zero fragment URLs', () => {
+  const robots = buildRobotsTxt('https://rsandeepphotography.com');
+  assert.ok(robots.includes('Sitemap: https://rsandeepphotography.com/sitemap.xml'));
+  assert.ok(robots.includes('Sitemap: https://rsandeepphotography.com/image-sitemap.xml'));
+
+  const sitemap = buildSitemapXml('https://rsandeepphotography.com', '2026-12-23');
+  assert.equal(sitemap.includes('#'), false);
+  for (const slug of SERVICE_LANDING_SLUGS) {
+    assert.ok(sitemap.includes(`https://rsandeepphotography.com/${slug}`));
+  }
+  assert.ok(sitemap.includes('https://rsandeepphotography.com/about'));
+  assert.ok(sitemap.includes('https://rsandeepphotography.com/studio-guide'));
+
+  const imgSitemap = buildImageSitemapXml('https://rsandeepphotography.com', INITIAL_PHOTOS);
+  assert.ok(imgSitemap.includes('<image:loc>https://rsandeepphotography.com/assets/images/real/'));
+  assert.equal(imgSitemap.includes('rsandeep.com'), false);
+});
+
+test('renderServiceLandingPageHtml and buildHomepagePrerenderHtml emit rich SEO HTML without self-serving reviews or rsandeep.com', () => {
+  const titles = new Set<string>();
+  for (const slug of SERVICE_LANDING_SLUGS) {
+    const html = renderServiceLandingPageHtml(SAMPLE_BUNDLE, slug, INITIAL_PHOTOS);
+    assert.ok(html.includes(`rel="canonical" href="https://rsandeepphotography.com/${slug}"`));
+    assert.ok(html.includes('"@type":"BreadcrumbList"'));
+    assert.ok(html.includes('"@type":"ProfessionalService"'));
+    assert.ok(html.includes('"@type":"FAQPage"'));
+    assert.equal(html.includes('"@type":"Review"'), false);
+    assert.equal(html.includes('aggregateRating'), false);
+    assert.equal(html.includes('rsandeep.com'), false);
+    const titleMatch = /<title>(.*?)<\/title>/.exec(html);
+    assert.ok(titleMatch && titleMatch[1].length >= 30);
+    titles.add(titleMatch[1]);
+  }
+  assert.equal(titles.size, SERVICE_LANDING_SLUGS.length);
+
+  const prerender = buildHomepagePrerenderHtml(SAMPLE_BUNDLE);
+  assert.ok(prerender.includes('Best Wedding Photographer &amp; 4K Cinema in Gorakhpur'));
+  assert.ok(prerender.includes('/wedding-photographer-gorakhpur'));
+  assert.ok(prerender.includes('/maternity-photography-gorakhpur'));
+  assert.equal(prerender.includes('rsandeep.com'), false);
 });

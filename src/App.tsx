@@ -593,6 +593,13 @@ export default function App() {
               <p className="mt-3 text-xs sm:text-sm text-stone-600 leading-relaxed max-w-4xl mx-auto">
                 {serviceAreas.join(' · ')}
               </p>
+              <nav aria-label="Dedicated photography guides" className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:text-sm font-medium text-[#9E1B32]">
+                <a href="/wedding-photographer-gorakhpur" className="hover:underline underline-offset-4">Wedding Photography Gorakhpur</a>
+                <a href="/pre-wedding-shoot-gorakhpur" className="hover:underline underline-offset-4">Pre-Wedding Shoot Nauka Vihar</a>
+                <a href="/maternity-photography-gorakhpur" className="hover:underline underline-offset-4">Maternity Shoot (₹6,500)</a>
+                <a href="/maharajganj-wedding-photographer" className="hover:underline underline-offset-4">Maharajganj &amp; Siswa Bazar</a>
+                <a href="/gorakhpur-wedding-venues" className="hover:underline underline-offset-4">Gorakhpur Wedding Venues</a>
+              </nav>
             </div>
           </div>
         </section>
@@ -858,16 +865,15 @@ export default function App() {
             <div>
               <h4 className="font-display text-base font-semibold text-white mb-4">Quick Links</h4>
               <ul className="space-y-2 text-xs">
+                <li><a href="/wedding-photographer-gorakhpur" className="hover:text-white">Wedding Photographer Gorakhpur</a></li>
+                <li><a href="/pre-wedding-shoot-gorakhpur" className="hover:text-white">Pre-Wedding Shoot Gorakhpur</a></li>
+                <li><a href="/maternity-photography-gorakhpur" className="hover:text-white">Maternity Shoot (₹6,500)</a></li>
+                <li><a href="/maharajganj-wedding-photographer" className="hover:text-white">Maharajganj &amp; Siswa Bazar</a></li>
+                <li><a href="/gorakhpur-wedding-venues" className="hover:text-white">Gorakhpur Wedding Venues</a></li>
                 <li><a href="/about" className="hover:text-white">About Us Page</a></li>
                 <li><a href="/studio-guide" className="hover:text-white">Studio Fact Sheet</a></li>
-                <li><a href="#services" className="hover:text-white">Services</a></li>
-                <li><a href="#portfolio" className="hover:text-white">Portfolio Gallery</a></li>
-                <li><a href="#videos" className="hover:text-white">Wedding Films</a></li>
-                <li><a href="#packages" className="hover:text-white">Packages &amp; Pricing</a></li>
-                <li><a href="#faq" className="hover:text-white">Gorakhpur FAQ</a></li>
-                <li><a href="/llms.txt" className="hover:text-white">llms.txt</a></li>
-                <li><a href="/llms-full.txt" className="hover:text-white">llms-full.txt</a></li>
                 <li><a href="/sitemap.xml" className="hover:text-white">Sitemap</a></li>
+                <li><a href="/llms.txt" className="hover:text-white">llms.txt</a></li>
               </ul>
             </div>
           </div>

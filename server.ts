@@ -39,7 +39,14 @@ import {
   renderStudioGuideHtml,
   type SeoBundle,
 } from './server/seoPages';
-import type { SeedSettings } from './server/seed';
+import {
+  buildImageSitemapXml,
+  buildRobotsTxt,
+  buildSitemapXml,
+  renderServiceLandingPageHtml,
+  SERVICE_LANDING_SLUGS,
+} from './server/seoLandingPages';
+import type { SeedPhoto, SeedSettings } from './server/seed';
 
 dotenv.config();
 initDatabase();
@@ -97,31 +104,7 @@ function getSeoBundle(): SeoBundle {
 app.get('/robots.txt', (_req: Request, res: Response) => {
   const s = getAllSettings();
   const base = (process.env.APP_URL || s.domainUrl || 'https://rsandeepphotography.com').replace(/\/$/, '');
-  res.type('text/plain').send(
-    [
-      'User-agent: *',
-      'Allow: /',
-      'Disallow: /api/admin/',
-      '',
-      'User-agent: GPTBot',
-      'Allow: /',
-      'User-agent: OAI-SearchBot',
-      'Allow: /',
-      'User-agent: ChatGPT-User',
-      'Allow: /',
-      'User-agent: ClaudeBot',
-      'Allow: /',
-      'User-agent: Google-Extended',
-      'Allow: /',
-      'User-agent: PerplexityBot',
-      'Allow: /',
-      'User-agent: Applebot-Extended',
-      'Allow: /',
-      '',
-      `Sitemap: ${base}/sitemap.xml`,
-      `Sitemap: ${base}/image-sitemap.xml`,
-    ].join('\n')
-  );
+  res.type('text/plain').send(buildRobotsTxt(base));
 });
 
 app.get('/llms.txt', (_req: Request, res: Response) => {
@@ -141,25 +124,19 @@ app.get('/studio-guide', (_req: Request, res: Response) => {
   res.type('text/html; charset=utf-8').send(renderStudioGuideHtml(getSeoBundle()));
 });
 
+for (const slug of SERVICE_LANDING_SLUGS) {
+  app.get(`/${slug}`, (_req: Request, res: Response) => {
+    const photos = db
+      .prepare('SELECT title, category, url, alt, is_hero as isHero, sort_order as sortOrder FROM photos ORDER BY sort_order ASC LIMIT 60')
+      .all() as unknown as SeedPhoto[];
+    res.type('text/html; charset=utf-8').send(renderServiceLandingPageHtml(getSeoBundle(), slug, photos));
+  });
+}
+
 app.get('/sitemap.xml', (_req: Request, res: Response) => {
   const s = getAllSettings();
   const base = (s.domainUrl || 'https://rsandeepphotography.com').replace(/\/$/, '');
-  const now = new Date().toISOString().split('T')[0];
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>${base}/</loc><lastmod>${now}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>${base}/about</loc><lastmod>${now}</lastmod><changefreq>monthly</changefreq><priority>0.95</priority></url>
-  <url><loc>${base}/studio-guide</loc><lastmod>${now}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>${base}/llms.txt</loc><lastmod>${now}</lastmod><changefreq>monthly</changefreq><priority>0.75</priority></url>
-  <url><loc>${base}/llms-full.txt</loc><lastmod>${now}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>${base}/#services</loc><lastmod>${now}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>${base}/#portfolio</loc><lastmod>${now}</lastmod><changefreq>weekly</changefreq><priority>0.95</priority></url>
-  <url><loc>${base}/#videos</loc><lastmod>${now}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>${base}/#packages</loc><lastmod>${now}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>${base}/#faq</loc><lastmod>${now}</lastmod><changefreq>monthly</changefreq><priority>0.85</priority></url>
-  <url><loc>${base}/#contact</loc><lastmod>${now}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-</urlset>`;
-  res.type('application/xml').send(xml);
+  res.type('application/xml').send(buildSitemapXml(base));
 });
 
 app.get('/image-sitemap.xml', (_req: Request, res: Response) => {
@@ -170,28 +147,7 @@ app.get('/image-sitemap.xml', (_req: Request, res: Response) => {
     url: string;
     alt: string;
   }>;
-  const esc = (v: string) =>
-    v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const items = photos
-    .filter((p) => p.url.startsWith('/') || p.url.startsWith('https://'))
-    .map((p) => {
-      const fullUrl = p.url.startsWith('/') ? `${base}${p.url}` : p.url;
-      return `    <image:image>
-      <image:loc>${esc(fullUrl)}</image:loc>
-      <image:title>${esc(p.title)} — R Sandeep Photography Gorakhpur</image:title>
-      <image:caption>${esc(p.alt)}</image:caption>
-      <image:geo_location>Gorakhpur, Uttar Pradesh, India</image:geo_location>
-    </image:image>`;
-    })
-    .join('\n');
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <url>
-    <loc>${base}/</loc>
-${items}
-  </url>
-</urlset>`;
-  res.type('application/xml').send(xml);
+  res.type('application/xml').send(buildImageSitemapXml(base, photos));
 });
 
 // Public site content API

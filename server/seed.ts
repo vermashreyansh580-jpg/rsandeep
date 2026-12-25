@@ -36,7 +36,7 @@ export interface SeedSettings {
 export const INITIAL_SETTINGS: SeedSettings = {
   brandName: 'R Sandeep Photography',
   tagline: 'A Complete Wedding Solution',
-  heroHeading: 'Timeless Wedding Cinema & Fine\u2011Art Photography',
+  heroHeading: 'Best Wedding Photographer & 4K Cinema in Gorakhpur',
   heroSubheading: 'Golghar, Gorakhpur · Siswa Bazar, Maharajganj · Serving All of Purvanchal',
   aboutHeading: 'About Us',
   aboutBody:
@@ -49,9 +49,9 @@ export const INITIAL_SETTINGS: SeedSettings = {
     'Wedding cinema is not about forced poses — it is the soul of authentic human emotion preserved forever.',
   founderBio:
     'With over 10+ years of dedicated professional mastery documenting grand weddings across Gorakhpur, Maharajganj, Siswa Bazar, and destination venues across Uttar Pradesh, R Sandeep is honored by the State Photography & Videography Association UP and certified by Digitek & Viltrox.',
-  primaryPhone: '+91 9415362280',
+  primaryPhone: '+91 94153 62280',
   secondaryPhone: '+91 9936814197',
-  maharajganjPhone: '+91 9551356171',
+  maharajganjPhone: '+91 94153 62280',
   whatsappNumber: '919415362280',
   email: 'rsandeepphotography@gmail.com',
   instagramUrl: 'https://www.instagram.com/rsandeepphotography',
@@ -704,13 +704,13 @@ export const INITIAL_FAQS: SeedFaq[] = [
   {
     question: 'Where is R Sandeep Photography studio located in Gorakhpur and Maharajganj?',
     answer:
-      'Our Head Office is at Shop No. 3, Pratap Market, near Ganesh Chowk, Golghar, Gorakhpur, Uttar Pradesh 273001. Our Branch Office is at Siswa Bazar, Bijapur near Sugar Factory, Maharajganj, Uttar Pradesh 273163. Call or WhatsApp us on +91 9415362280 or +91 9936814197.',
+      'Our Head Office is at Shop No. 3, Pratap Market, near Ganesh Chowk, Golghar, Gorakhpur, Uttar Pradesh 273001. Our Branch Office is at Siswa Bazar, Bijapur near Sugar Factory, Maharajganj, Uttar Pradesh 273163. Call or WhatsApp us on +91 94153 62280 or +91 9936814197.',
     sortOrder: 5,
   },
   {
     question: 'What is the booking process and payment schedule?',
     answer:
-      'Reach out on WhatsApp (+91 9415362280) or submit the enquiry form below to confirm date availability. Our payment schedule is 40% advance booking retainer to lock your date, 40% on the shoot morning before crew deployment, and 20% pre-delivery balance prior to album printing and master drive handover. Outstation travel and accommodation are provided or reimbursed separately by the client.',
+      'Reach out on WhatsApp (+91 94153 62280) or submit the enquiry form below to confirm date availability. Our payment schedule is 40% advance booking retainer to lock your date, 40% on the shoot morning before crew deployment, and 20% pre-delivery balance prior to album printing and master drive handover. Outstation travel and accommodation are provided or reimbursed separately by the client.',
     sortOrder: 6,
   },
   {
