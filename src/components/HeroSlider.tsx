@@ -69,7 +69,7 @@ export default function HeroSlider({ slides, settings, onExploreClick, onBookCli
       <div className="relative z-20 h-full max-w-7xl mx-auto px-5 sm:px-8 flex flex-col justify-end md:justify-center pb-20 md:pb-12 pt-20">
         <div className="max-w-3xl">
           <p className="text-xs sm:text-sm font-medium tracking-wide text-amber-200/95 mb-3">
-            {settings.tagline} · Gorakhpur &amp; Maharajganj
+            {settings.brandName} · {settings.tagline} · Gorakhpur &amp; Maharajganj
           </p>
           <h1 className="font-display text-white text-[clamp(2.15rem,4.5vw,3.75rem)] font-semibold leading-[1.08] tracking-tight text-balance">
             {/timeless wedding cinema/i.test(settings.heroHeading)

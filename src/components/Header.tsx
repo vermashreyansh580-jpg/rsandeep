@@ -77,7 +77,7 @@ export default function Header({ settings, onBookClick }: HeaderProps) {
       ref={headerRef}
       className="fixed top-0 left-0 right-0 z-40 origin-top will-change-[transform,opacity,filter] bg-gradient-to-b from-black/70 via-black/35 to-transparent text-white"
     >
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 md:h-20 flex items-center justify-between gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 md:h-20 flex items-center justify-between gap-3 sm:gap-8">
         {/* Zone 1: Single brand wordmark with emblem */}
         <a
           href="#home"
@@ -89,8 +89,8 @@ export default function Header({ settings, onBookClick }: HeaderProps) {
             className="w-9 h-9 rounded-full object-cover shrink-0 border border-white/25 transition-transform duration-300 ease-out group-hover:scale-105"
             referrerPolicy="no-referrer"
           />
-          <span className="font-display text-lg md:text-xl font-semibold tracking-tight">
-            {settings.brandName.replace(' Photography', '')}
+          <span className="font-display text-[15px] sm:text-lg md:text-xl font-semibold tracking-tight">
+            {settings.brandName || 'R Sandeep Photography'}
           </span>
         </a>
 

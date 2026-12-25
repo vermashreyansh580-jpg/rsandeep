@@ -291,11 +291,72 @@ export default function App() {
           <div className="max-w-7xl mx-auto px-5 sm:px-8">
             <div className="text-center max-w-2xl mx-auto">
               <h2 className="font-display text-3xl md:text-4xl font-semibold text-[#181515]">Our Services</h2>
-              <div className="w-14 h-0.5 bg-[#9E1B32] mx-auto mt-4 mb-5" />
-              <p className="text-stone-600 text-sm sm:text-base">
-                Complete wedding photography, 4K candid cinematography, pre-wedding storytelling, and maternity shoots
-                across Gorakhpur and Maharajganj.
-              </p>
+              <div className="w-14 h-0.5 bg-[#9E1B32] mx-auto mt-4" />
+            </div>
+
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+              <article className="bg-white rounded-lg border border-stone-200 border-t-4 border-t-[#9E1B32] p-6 sm:p-7">
+                <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#181515]">
+                  Traditional Photography &amp; Traditional Videography
+                </h3>
+                <div className="w-10 h-0.5 bg-[#9E1B32] mt-3 mb-5" />
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2.5 text-sm text-stone-700">
+                  {[
+                    'Wedding Shoot',
+                    'Pre-Wedding Shoot',
+                    'Engagement / Ring Ceremony Shoot',
+                    'Marriage Anniversary Shoot',
+                    'Post-Wedding Shoot',
+                    'Baby Shoot',
+                    'Birthday Ceremony Shoot',
+                    'Academy Shoot',
+                  ].map((item) => (
+                    <li key={item} className="flex items-start gap-2">
+                      <Check className="w-4 h-4 text-[#9E1B32] shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+
+              <article className="bg-white rounded-lg border border-stone-200 border-t-4 border-t-[#9E1B32] p-6 sm:p-7 flex flex-col">
+                <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#181515]">
+                  Candid Photo Shoot &amp; Cinematography
+                </h3>
+                <div className="w-10 h-0.5 bg-[#9E1B32] mt-3 mb-5" />
+                <ul className="space-y-2.5 text-sm text-stone-700 flex-1">
+                  {[
+                    'Fashion Photography',
+                    'Dandiya Night Shoot',
+                    'New Year Party Shoot',
+                    'Corporate, Cultural & Private Events — and more',
+                  ].map((item) => (
+                    <li key={item} className="flex items-start gap-2">
+                      <Check className="w-4 h-4 text-[#9E1B32] shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </div>
+
+            <div className="mt-6 bg-[#181515] text-white rounded-lg border border-[#181515] px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">
+                  Featured Equipment &amp; Add-Ons
+                </p>
+                <p className="mt-1 text-sm text-stone-300">
+                  Available across Gorakhpur, Maharajganj &amp; destination events
+                </p>
+              </div>
+              <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold">
+                {['Drone Shoot', 'LED Wall', 'Crane LED TV'].map((addon) => (
+                  <li key={addon} className="flex items-center gap-2 text-white">
+                    <span className="w-2 h-2 rounded-full bg-[#9E1B32] shrink-0" aria-hidden="true" />
+                    <span>{addon}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
 
             <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">

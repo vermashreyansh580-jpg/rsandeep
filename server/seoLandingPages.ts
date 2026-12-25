@@ -64,7 +64,7 @@ const LANDING_SPECS: Record<ServiceLandingSlug, LandingPageSpec> = {
   'wedding-photographer-gorakhpur': {
     slug: 'wedding-photographer-gorakhpur',
     navLabel: 'Wedding Photography',
-    title: 'Best Wedding Photographer in Gorakhpur | R Sandeep',
+    title: 'Best Wedding Photographer in Gorakhpur | R Sandeep Photography',
     metaDescription:
       'Hire R Sandeep Photography in Golghar, Gorakhpur for candid wedding photography, 4K films, drone coverage & heirloom albums. Packages from ₹51,000. Call +91 94153 62280.',
     eyebrow: 'Golghar, Gorakhpur · 10+ Years · 187+ Films Delivered',
@@ -129,7 +129,7 @@ const LANDING_SPECS: Record<ServiceLandingSlug, LandingPageSpec> = {
   'pre-wedding-shoot-gorakhpur': {
     slug: 'pre-wedding-shoot-gorakhpur',
     navLabel: 'Pre-Wedding Shoots',
-    title: 'Pre-Wedding Shoot in Gorakhpur & Nauka Vihar | R Sandeep',
+    title: 'Pre-Wedding Shoot in Gorakhpur & Nauka Vihar | R Sandeep Photography',
     metaDescription:
       'Romantic pre-wedding shoots & 4K couple films at Nauka Vihar (Ramgarh Tal), Gorakhpur, Kushinagar & Ayodhya with drone shots & styling guidance. Book +91 94153 62280.',
     eyebrow: 'Nauka Vihar · Ramgarh Tal · Destination Couple Films',
@@ -190,7 +190,7 @@ const LANDING_SPECS: Record<ServiceLandingSlug, LandingPageSpec> = {
   'maternity-photography-gorakhpur': {
     slug: 'maternity-photography-gorakhpur',
     navLabel: 'Maternity Shoot',
-    title: 'Maternity Photoshoot in Gorakhpur ₹6,500 | R Sandeep',
+    title: 'Maternity Photoshoot in Gorakhpur ₹6,500 | R Sandeep Photography',
     metaDescription:
       'Designer maternity photoshoot in Gorakhpur & Maharajganj starting at ₹6,500 with trailing gowns, studio or outdoor setups, edited photos & reels. Call +91 94153 62280.',
     eyebrow: 'Special Offer · Designer Gowns & Props Included',
@@ -304,7 +304,7 @@ const LANDING_SPECS: Record<ServiceLandingSlug, LandingPageSpec> = {
   'gorakhpur-wedding-venues': {
     slug: 'gorakhpur-wedding-venues',
     navLabel: 'Gorakhpur Venues',
-    title: 'Gorakhpur Wedding Venues Photography Guide | R Sandeep',
+    title: 'Gorakhpur Wedding Venues Photography Guide | R Sandeep Photography',
     metaDescription:
       'Lighting, framing & shoot guide for Courtyard by Marriott, Radisson Blu, Sarovar Portico, Nirvana Sarovar & Nauka Vihar weddings in Gorakhpur. Call +91 94153 62280.',
     eyebrow: 'Venue Experience · Gorakhpur & Purvanchal',
@@ -736,7 +736,26 @@ export function buildHomepagePrerenderHtml(bundle: SeoBundle): string {
         <p style="margin-top:12px;"><strong>Call / WhatsApp:</strong> <a href="tel:${escapeHtml(s.primaryPhone.replace(/\s+/g, ''))}">${escapeHtml(s.primaryPhone)}</a> · <strong>Head Office:</strong> ${escapeHtml(s.gorakhpurAddress)}</p>
       </header>
       <section style="margin-bottom:28px;">
-        <h2 style="font-family:'Playfair Display',Georgia,serif;">Photography &amp; Cinematography Services in Gorakhpur</h2>
+        <h2 style="font-family:'Playfair Display',Georgia,serif;">Our Services — R Sandeep Photography</h2>
+        <h3>Traditional Photography &amp; Traditional Videography</h3>
+        <ul>
+          <li>Wedding Shoot</li>
+          <li>Pre-Wedding Shoot</li>
+          <li>Engagement / Ring Ceremony Shoot</li>
+          <li>Marriage Anniversary Shoot</li>
+          <li>Post-Wedding Shoot</li>
+          <li>Baby Shoot</li>
+          <li>Birthday Ceremony Shoot</li>
+          <li>Academy Shoot</li>
+        </ul>
+        <h3>Candid Photo Shoot &amp; Cinematography</h3>
+        <ul>
+          <li>Fashion Photography</li>
+          <li>Dandiya Night Shoot</li>
+          <li>New Year Party Shoot</li>
+          <li>Corporate, Cultural &amp; Private Events — and more</li>
+        </ul>
+        <p><strong>Featured Equipment &amp; Add-Ons:</strong> Drone Shoot, LED Wall, Crane LED TV</p>
         <ul>
           ${services.map((srv) => `<li><strong>${escapeHtml(srv.title)}</strong> (${escapeHtml(srv.startingPrice)}) — ${escapeHtml(srv.shortDescription)}</li>`).join('\n          ')}
         </ul>
