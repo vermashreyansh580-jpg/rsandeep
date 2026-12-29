@@ -61,18 +61,32 @@ const INITIAL_CATEGORIES = [
     sortOrder: 1,
   },
   {
+    slug: 'wedding-reception',
+    name: 'Wedding & Reception',
+    description: 'Sacred mandap pheras, romantic stage dances, jaimala celebrations & reception portraits.',
+    coverUrl: '/assets/images/real/wedding_01_stage_dance_dip.jpg',
+    sortOrder: 2,
+  },
+  {
+    slug: 'haldi-ceremony',
+    name: 'Haldi Ceremony',
+    description: 'Joyful turmeric rituals, candid water splashes, floral backdrops & lively family moments.',
+    coverUrl: '/assets/images/real/haldi_01_groom_lotus_family.jpg',
+    sortOrder: 3,
+  },
+  {
     slug: 'maternity',
     name: 'Maternity',
     description: 'Designer trailing gown motherhood sessions in Gorakhpur & Maharajganj.',
     coverUrl: '/assets/images/real/real_09_studio_frame_8314_1.jpg',
-    sortOrder: 2,
+    sortOrder: 4,
   },
   {
     slug: 'studio-awards',
     name: 'Studio & Awards',
     description: 'Founder R Sandeep, Nikon Z Cinema rigs, state honors & happy wedding families.',
     coverUrl: '/assets/images/founder/sandeep_camera_action.jpg',
-    sortOrder: 3,
+    sortOrder: 5,
   },
 ];
 
@@ -709,16 +723,6 @@ export async function seedInitialCatalogToFirestore(): Promise<void> {
           createdAt: serverTimestamp(),
         },
       });
-    });
-
-    // Put settings/studio last so `seeded: true` is only written after all catalog docs succeed
-    ops.push({
-      ref: doc(db, 'settings', 'studio'),
-      data: {
-        ...INITIAL_SETTINGS,
-        seeded: true,
-        updatedAt: serverTimestamp(),
-      },
     });
 
     // Put settings/studio last so `seeded: true` is only written after all catalog docs succeed

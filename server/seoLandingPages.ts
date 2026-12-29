@@ -460,7 +460,7 @@ export function buildImageSitemapXml(
   const base = (baseUrl || 'https://rsandeepphotography.com').replace(/\/$/, '');
   const items = photos
     .filter((p) => p.url.startsWith('/') || p.url.startsWith('https://'))
-    .slice(0, 60)
+    .slice(0, 120)
     .map((p) => {
       const fullUrl = p.url.startsWith('/') ? `${base}${p.url}` : p.url;
       return `    <image:image>

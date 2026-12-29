@@ -144,16 +144,28 @@ function ensureDefaultCategories(): void {
       sortOrder: 1,
     },
     {
+      name: 'Wedding & Reception',
+      slug: 'wedding-reception',
+      description: 'Sacred mandap pheras, romantic stage dances, jaimala celebrations & reception portraits.',
+      sortOrder: 2,
+    },
+    {
+      name: 'Haldi Ceremony',
+      slug: 'haldi-ceremony',
+      description: 'Joyful turmeric rituals, candid water splashes, floral backdrops & lively family moments.',
+      sortOrder: 3,
+    },
+    {
       name: 'Maternity',
       slug: 'maternity',
       description: 'Designer trailing gown motherhood sessions in Gorakhpur & Maharajganj.',
-      sortOrder: 2,
+      sortOrder: 4,
     },
     {
       name: 'Studio & Awards',
       slug: 'studio-awards',
       description: 'Founder R Sandeep, Nikon Z Cinema rigs, state honors & happy wedding families.',
-      sortOrder: 3,
+      sortOrder: 5,
     },
   ];
   const countRow = db.prepare('SELECT COUNT(*) as c FROM photo_categories').get() as { c: number };
