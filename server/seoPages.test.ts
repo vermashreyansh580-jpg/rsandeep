@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   buildLlmsFullText,
   buildLlmsSummaryText,
@@ -16,6 +18,8 @@ import {
   buildRobotsTxt,
   buildSitemapXml,
   renderServiceLandingPageHtml,
+  SEO_REDIRECTS,
+  SEO_SITEMAP_ROUTES,
   SERVICE_LANDING_SLUGS,
 } from './seoLandingPages';
 import {
@@ -128,4 +132,39 @@ test('renderServiceLandingPageHtml and buildHomepagePrerenderHtml emit rich SEO 
   assert.ok(prerender.includes('/wedding-photographer-gorakhpur'));
   assert.ok(prerender.includes('/maternity-photography-gorakhpur'));
   assert.equal(prerender.includes('rsandeep.com'), false);
+});
+
+test('SEO_REDIRECTS and vercel.json permanently redirect legacy URLs and fix cleanUrls SPA fallback', () => {
+  const validDestinations = new Set(SEO_SITEMAP_ROUTES.map((r) => r.path));
+  assert.ok(
+    SEO_REDIRECTS.some(
+      (r) =>
+        r.source === '/best-wedding-photographer-gorakhpur' &&
+        r.destination === '/wedding-photographer-gorakhpur'
+    )
+  );
+  for (const r of SEO_REDIRECTS) {
+    assert.ok(validDestinations.has(r.destination), `Unexpected redirect target: ${r.destination}`);
+  }
+
+  const vercelConfig = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'vercel.json'), 'utf8')) as {
+    cleanUrls?: boolean;
+    redirects?: Array<{ source: string; destination: string; statusCode?: number }>;
+    rewrites?: Array<{ source: string; destination: string }>;
+  };
+  assert.ok(Array.isArray(vercelConfig.redirects));
+  for (const r of SEO_REDIRECTS) {
+    assert.ok(
+      vercelConfig.redirects!.some(
+        (v) => v.source === r.source && v.destination === r.destination && v.statusCode === 301
+      ),
+      `Missing 301 redirect in vercel.json for ${r.source}`
+    );
+  }
+  if (vercelConfig.cleanUrls) {
+    assert.ok(
+      vercelConfig.rewrites?.every((rw) => rw.destination !== '/index.html'),
+      'vercel.json rewrite destination must not be /index.html when cleanUrls is true'
+    );
+  }
 });

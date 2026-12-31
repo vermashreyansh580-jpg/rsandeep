@@ -42,10 +42,29 @@
       ]
     }
   ],
+  "redirects": [
+    { "source": "/best-wedding-photographer-gorakhpur", "destination": "/wedding-photographer-gorakhpur", "statusCode": 301 },
+    { "source": "/best-wedding-photographer-in-gorakhpur", "destination": "/wedding-photographer-gorakhpur", "statusCode": 301 },
+    { "source": "/best-photographer-gorakhpur", "destination": "/wedding-photographer-gorakhpur", "statusCode": 301 },
+    { "source": "/best-photographer-in-gorakhpur", "destination": "/wedding-photographer-gorakhpur", "statusCode": 301 },
+    { "source": "/wedding-photography-gorakhpur", "destination": "/wedding-photographer-gorakhpur", "statusCode": 301 },
+    { "source": "/wedding-photography", "destination": "/wedding-photographer-gorakhpur", "statusCode": 301 },
+    { "source": "/pre-wedding-shoot", "destination": "/pre-wedding-shoot-gorakhpur", "statusCode": 301 },
+    { "source": "/pre-wedding-photography-gorakhpur", "destination": "/pre-wedding-shoot-gorakhpur", "statusCode": 301 },
+    { "source": "/pre-wedding-photographer-gorakhpur", "destination": "/pre-wedding-shoot-gorakhpur", "statusCode": 301 },
+    { "source": "/maternity-shoot", "destination": "/maternity-photography-gorakhpur", "statusCode": 301 },
+    { "source": "/maternity-shoot-gorakhpur", "destination": "/maternity-photography-gorakhpur", "statusCode": 301 },
+    { "source": "/maternity-photographer-gorakhpur", "destination": "/maternity-photography-gorakhpur", "statusCode": 301 },
+    { "source": "/maharajganj-photographer", "destination": "/maharajganj-wedding-photographer", "statusCode": 301 },
+    { "source": "/siswa-bazar-wedding-photographer", "destination": "/maharajganj-wedding-photographer", "statusCode": 301 },
+    { "source": "/wedding-venues-gorakhpur", "destination": "/gorakhpur-wedding-venues", "statusCode": 301 },
+    { "source": "/about-us", "destination": "/about", "statusCode": 301 },
+    { "source": "/home", "destination": "/", "statusCode": 301 }
+  ],
   "rewrites": [
     {
       "source": "/((?!assets/|robots\\.txt|sitemap\\.xml|image-sitemap\\.xml|llms\\.txt|llms-full\\.txt|about|studio-guide|wedding-photographer-gorakhpur|pre-wedding-shoot-gorakhpur|maternity-photography-gorakhpur|maharajganj-wedding-photographer|gorakhpur-wedding-venues).*)",
-      "destination": "/index.html"
+      "destination": "/"
     }
   ]
 }

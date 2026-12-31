@@ -16,6 +16,26 @@ export const SERVICE_LANDING_SLUGS: ServiceLandingSlug[] = [
   'gorakhpur-wedding-venues',
 ];
 
+export const SEO_REDIRECTS: Array<{ source: string; destination: string }> = [
+  { source: '/best-wedding-photographer-gorakhpur', destination: '/wedding-photographer-gorakhpur' },
+  { source: '/best-wedding-photographer-in-gorakhpur', destination: '/wedding-photographer-gorakhpur' },
+  { source: '/best-photographer-gorakhpur', destination: '/wedding-photographer-gorakhpur' },
+  { source: '/best-photographer-in-gorakhpur', destination: '/wedding-photographer-gorakhpur' },
+  { source: '/wedding-photography-gorakhpur', destination: '/wedding-photographer-gorakhpur' },
+  { source: '/wedding-photography', destination: '/wedding-photographer-gorakhpur' },
+  { source: '/pre-wedding-shoot', destination: '/pre-wedding-shoot-gorakhpur' },
+  { source: '/pre-wedding-photography-gorakhpur', destination: '/pre-wedding-shoot-gorakhpur' },
+  { source: '/pre-wedding-photographer-gorakhpur', destination: '/pre-wedding-shoot-gorakhpur' },
+  { source: '/maternity-shoot', destination: '/maternity-photography-gorakhpur' },
+  { source: '/maternity-shoot-gorakhpur', destination: '/maternity-photography-gorakhpur' },
+  { source: '/maternity-photographer-gorakhpur', destination: '/maternity-photography-gorakhpur' },
+  { source: '/maharajganj-photographer', destination: '/maharajganj-wedding-photographer' },
+  { source: '/siswa-bazar-wedding-photographer', destination: '/maharajganj-wedding-photographer' },
+  { source: '/wedding-venues-gorakhpur', destination: '/gorakhpur-wedding-venues' },
+  { source: '/about-us', destination: '/about' },
+  { source: '/home', destination: '/' },
+];
+
 export const SEO_SITEMAP_ROUTES: Array<{ path: string; changefreq: string; priority: string }> = [
   { path: '/', changefreq: 'weekly', priority: '1.0' },
   { path: '/wedding-photographer-gorakhpur', changefreq: 'monthly', priority: '0.95' },

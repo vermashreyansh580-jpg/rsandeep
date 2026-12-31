@@ -44,6 +44,7 @@ import {
   buildRobotsTxt,
   buildSitemapXml,
   renderServiceLandingPageHtml,
+  SEO_REDIRECTS,
   SERVICE_LANDING_SLUGS,
 } from './server/seoLandingPages';
 import type { SeedPhoto, SeedSettings } from './server/seed';
@@ -124,10 +125,16 @@ app.get('/studio-guide', (_req: Request, res: Response) => {
   res.type('text/html; charset=utf-8').send(renderStudioGuideHtml(getSeoBundle()));
 });
 
+for (const { source, destination } of SEO_REDIRECTS) {
+  app.get(source, (_req: Request, res: Response) => {
+    res.redirect(301, destination);
+  });
+}
+
 for (const slug of SERVICE_LANDING_SLUGS) {
   app.get(`/${slug}`, (_req: Request, res: Response) => {
     const photos = db
-      .prepare('SELECT title, category, url, alt, is_hero as isHero, sort_order as sortOrder FROM photos ORDER BY sort_order ASC LIMIT 60')
+      .prepare('SELECT title, category, url, alt, is_hero as isHero, sort_order as sortOrder FROM photos ORDER BY sort_order ASC LIMIT 120')
       .all() as unknown as SeedPhoto[];
     res.type('text/html; charset=utf-8').send(renderServiceLandingPageHtml(getSeoBundle(), slug, photos));
   });
@@ -142,7 +149,7 @@ app.get('/sitemap.xml', (_req: Request, res: Response) => {
 app.get('/image-sitemap.xml', (_req: Request, res: Response) => {
   const s = getAllSettings();
   const base = (s.domainUrl || 'https://rsandeepphotography.com').replace(/\/$/, '');
-  const photos = db.prepare('SELECT title, url, alt FROM photos ORDER BY sort_order ASC LIMIT 60').all() as Array<{
+  const photos = db.prepare('SELECT title, url, alt FROM photos ORDER BY sort_order ASC LIMIT 120').all() as Array<{
     title: string;
     url: string;
     alt: string;
